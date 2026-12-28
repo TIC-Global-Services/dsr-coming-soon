@@ -1,0 +1,39 @@
+.timer {
+  container-type: inline-size;
+}
+
+.unit {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: auto auto;
+  justify-items: center;
+  gap: 0.45rem;
+  position: relative;
+}
+
+.unit:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0.15em;
+  height: 0.73em;
+  width: 1px;
+  background: linear-gradient(transparent, rgb(255 255 255 / 42%), transparent);
+}
+
+.number {
+  display: block;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .number {
+    animation: settle 260ms ease-out both;
+  }
+}
+
+@keyframes settle {
+  from { opacity: 0.55; transform: translateY(0.13em); }
+  to { opacity: 1; transform: translateY(0); }
+}

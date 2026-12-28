@@ -1,0 +1,14 @@
+.canvas {
+  mask-image:
+    linear-gradient(
+      #000 var(--haze-start, 68%),
+      rgb(0 0 0 / 32%) 82%,
+      rgb(0 0 0 / 7%) 100%
+    ),
+    radial-gradient(
+      ellipse 58% 52% at 0 0,
+      rgb(0 0 0 / var(--corner-opacity, 1)),
+      #000 100%
+    );
+  mask-composite: intersect;
+}

@@ -1,0 +1,112 @@
+.earlyAccess {
+  display: inline-flex;
+}
+
+.earlyAccess button {
+  transition: border-color 240ms, box-shadow 350ms;
+}
+
+.earlyAccess button::before,
+.earlyAccess button::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+}
+
+.earlyAccess button::before {
+  border-radius: inherit;
+  background: linear-gradient(120deg, #6e1825, #bd2739 55%, #a52134);
+  opacity: 0;
+  transition: opacity 240ms;
+}
+
+.earlyAccess button::after {
+  background: linear-gradient(105deg, transparent 35%, #fff5 50%, transparent 65%);
+  transform: translateX(-100%);
+}
+
+.earlyAccess button span {
+  transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sound {
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1.6), box-shadow 260ms;
+}
+
+.sound[aria-pressed="true"] {
+  color: #a52134;
+  box-shadow: 0 0 0 3px #df292d66;
+}
+
+.equalizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 20px;
+  height: 20px;
+}
+
+.equalizer span {
+  width: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  animation: sound-bar 700ms ease-in-out infinite alternate;
+}
+
+@media (hover: hover) {
+  .earlyAccess:hover button {
+    border-color: #ef7484;
+    box-shadow: 0 0 24px #df292d65;
+  }
+
+  .earlyAccess:hover button::before {
+    opacity: 1;
+  }
+
+  .earlyAccess:hover button::after {
+    animation: shine 650ms ease-out;
+  }
+
+  .earlyAccess:hover button span {
+    transform: translateY(-1px) scale(1.04);
+  }
+
+  .sound:hover {
+    transform: translateY(-2px) scale(1.12);
+  }
+}
+
+.sound:active {
+  transform: scale(0.92);
+}
+
+@keyframes shine {
+  to { transform: translateX(100%); }
+}
+
+@keyframes sound-bar {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earlyAccess button,
+  .earlyAccess button::before,
+  .earlyAccess button span,
+  .sound {
+    transition: none;
+  }
+
+  .earlyAccess:hover button::after,
+  .equalizer span {
+    animation: none;
+  }
+
+  .earlyAccess:hover button span,
+  .sound:hover,
+  .sound:active {
+    transform: none;
+  }
+}

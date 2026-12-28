@@ -1,0 +1,22 @@
+@media (prefers-reduced-motion: no-preference) {
+  .launch {
+    animation: arrive 650ms 180ms ease-out both;
+  }
+
+  .cue {
+    animation: arrive 650ms 450ms ease-out both;
+  }
+
+  .arrow {
+    animation: guide 1.5s 1s ease-in-out 2;
+  }
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes guide {
+  50% { transform: translateY(0.23rem); }
+}

@@ -1,0 +1,67 @@
+.track {
+  --journey-distance: 620svh;
+  position: relative;
+  z-index: 1;
+  min-height: calc(100svh + var(--journey-distance));
+}
+
+.track:focus {
+  outline: none;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: var(--chapter-opacity, 0);
+  pointer-events: none;
+}
+
+.panel:first-child:not([data-visible]),
+.panel[data-visible="true"] {
+  visibility: visible;
+  opacity: var(--chapter-opacity, 1);
+  pointer-events: auto;
+}
+
+.panel :global([data-chapter-copy]) {
+  opacity: var(--chapter-reveal, 1);
+  filter: blur(calc((1 - var(--chapter-reveal, 1)) * 5px));
+}
+
+.panel :global([data-chapter-cards] > li) {
+  --card-fade: clamp(0, calc(var(--chapter-reveal, 1) * 1.5 - var(--card-lag, 0)), 1);
+  opacity: var(--card-fade);
+  filter: blur(calc((1 - var(--card-fade)) * 5px));
+}
+
+.panel :global([data-chapter-cards] > li:nth-child(2)) { --card-lag: 0.2; }
+.panel :global([data-chapter-cards] > li:nth-child(3)) { --card-lag: 0.4; }
+
+.anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+@media (max-height: 420px), (max-width: 300px), (scripting: none) {
+  .track { min-height: auto; }
+  .stage { position: static; height: auto; }
+  .panel[data-chapter-panel] {
+    position: relative;
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    --chapter-reveal: 1 !important;
+  }
+  .anchor { display: none; }
+  .panel :global(a[href^="#go-"]) { display: none; }
+}
