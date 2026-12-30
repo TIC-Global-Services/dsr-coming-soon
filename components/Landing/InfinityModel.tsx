@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import {
   Box3,
+  CatmullRomCurve3,
   Color,
   DirectionalLight,
   FogExp2,
@@ -89,7 +90,9 @@ export default function InfinityModel() {
 
     const camera = new PerspectiveCamera(34, 1, 0.12, 90);
     const targetPoint = new Vector3();
-    const nextPoint = new Vector3();
+    const positionPath = new CatmullRomCurve3(infinityCameraTrack.map(({ pose }) => new Vector3(...pose.position)));
+    const targetPath = new CatmullRomCurve3(infinityCameraTrack.map(({ pose }) => new Vector3(...pose.lookAt)));
+    const lastCue = infinityCameraTrack.length - 1;
     const nextColor = new Color();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let model: Object3D | undefined;
@@ -126,16 +129,16 @@ export default function InfinityModel() {
       if (heroWeight === 0) heroTime = 0;
       else heroTime = Math.min(heroMotionDuration, heroTime + elapsed / 1000);
 
-      // Start on an oblique view, pass across the ribs, then settle on the scroll track.
+      // Keep the centre fixed while the intro light and tilt pass across the ribs.
       const heroPhase = heroTime / heroMotionDuration;
       const settle = 1 - MathUtils.smoothstep(heroPhase, 0.53, 1);
-      const sweep = Math.cos(heroPhase * Math.PI * 1.45) * settle * heroWeight;
+      const sweep = Math.sin(heroPhase * Math.PI * 2) * settle * heroWeight;
       const approach = (1 - MathUtils.smoothstep(heroPhase, 0, 0.39)) * heroWeight;
       const heroReveal = 1 - approach * 0.63;
       const heroMoving = heroWeight > 0 && heroTime < heroMotionDuration;
 
-      const { from, to, mix } = sampleScroll(infinityCameraTrack, current);
-      const opacity = reduced ? Number(current < 0.788) : 1 - MathUtils.smoothstep(current, 0.762, 0.821);
+      const { from, to, mix, index, fraction } = sampleScroll(infinityCameraTrack, current);
+      const opacity = reduced ? Number(current < 0.813) : 1 - MathUtils.smoothstep(current, 0.784, 0.833);
       canvas!.style.opacity = String(opacity * heroReveal);
       const transition = reduced ? Number(mix >= 0.5) : mix;
       const colors = sampleScroll(infinityBackgroundTrack, current);
@@ -145,17 +148,24 @@ export default function InfinityModel() {
       fog.color.setHex(near.color).lerp(nextColor.setHex(far.color), colorMix);
       fog.density = MathUtils.lerp(near.density, far.density, colorMix);
       fill.color.setHex(near.fill).lerp(nextColor.setHex(far.fill), colorMix);
-      camera.position.set(...from.pose.position).lerp(nextPoint.set(...to.pose.position), transition);
-      targetPoint.set(...from.pose.lookAt).lerp(nextPoint.set(...to.pose.lookAt), transition);
-      camera.position.x -= sweep * 6.1;
-      camera.position.y += approach * 1.8;
-      camera.position.z += approach * 2.3 - sweep * 1.2;
+      let curveStep = fraction;
+      if (index === 0) curveStep = fraction ** 2 * (2 - fraction);
+      else if (index === lastCue - 1) curveStep = 1 - (1 - fraction) ** 2 * (1 + fraction);
+      if (from === to || reduced) {
+        const pose = transition === 1 ? to.pose : from.pose;
+        camera.position.set(...pose.position);
+        targetPoint.set(...pose.lookAt);
+      } else {
+        const curveProgress = (index + curveStep) / lastCue;
+        positionPath.getPoint(curveProgress, camera.position);
+        targetPath.getPoint(curveProgress, targetPoint);
+      }
       // Leave room for the countdown below the logo on short, wide screens.
       camera.position.lerp(targetPoint, -0.09 * wideHero);
       camera.lookAt(targetPoint);
-      camera.rotateZ(MathUtils.lerp(from.pose.roll, to.pose.roll, transition) - sweep * 0.072);
+      camera.rotateZ(MathUtils.lerp(from.pose.roll, to.pose.roll, transition) - sweep * 0.045);
       rim.intensity = 0.82 + Math.sin(heroPhase * Math.PI) * settle * heroWeight * 0.85;
-      const lift = MathUtils.lerp(from.pose.lift, to.pose.lift, transition) + approach * 0.017 + wideHero * 0.048;
+      const lift = MathUtils.lerp(from.pose.lift, to.pose.lift, transition) + wideHero * 0.048;
       camera.setViewOffset(viewWidth, viewHeight, 0, viewHeight * lift, viewWidth, viewHeight);
       canvas!.style.setProperty("--haze-start", `${MathUtils.lerp(near.haze, far.haze, colorMix)}%`);
       canvas!.style.setProperty("--corner-opacity", String(MathUtils.lerp(near.corner, far.corner, colorMix)));

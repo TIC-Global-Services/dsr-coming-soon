@@ -1,5 +1,6 @@
 import ElementParticles from "@/components/Landing/ElementParticles";
 import ElementScene from "@/components/Landing/ElementScene";
+import Footer from "@/components/Landing/Footer";
 import Hero from "@/components/Landing/Hero";
 import InfinityModel from "@/components/Landing/InfinityModel";
 import InfinityPanels from "@/components/Landing/InfinityPanels";
@@ -31,7 +32,8 @@ export default function Home() {
           };
         }),
         { id: "overview", fadeIn: [0.788, 0.825], fadeOut: [0.87, 0.91], anchor: 0.843, content: <ProjectOverview /> },
-        { id: "location", fadeIn: [0.919, 0.963], anchor: 0.979, content: <ProjectLocation /> },
+        { id: "location", fadeIn: [0.919, 0.947], fadeOut: [0.958, 0.977], anchor: 0.95, content: <ProjectLocation /> },
+        { id: "footer", fadeIn: [0.977, 0.997], anchor: 1, content: <Footer /> },
       ]} />
     </div>
   );

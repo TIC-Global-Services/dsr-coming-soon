@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./ProjectOverview.module.css";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useChapterVisible } from "./useChapterVisible";
@@ -16,6 +17,12 @@ export default function ProjectOverview() {
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
   const [paused, setPaused] = useState(false);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function clearHover() {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  }
+  useEffect(() => () => { if (hoverTimer.current) clearTimeout(hoverTimer.current); }, []);
   const section = useRef<HTMLElement>(null);
   const visible = useChapterVisible(section);
 
@@ -31,7 +38,7 @@ export default function ProjectOverview() {
       <div
         className="relative grid w-full max-w-[1114px] grid-cols-2 gap-x-3 gap-y-5 lg:h-[400px] lg:gap-10"
         data-chapter-copy
-        onPointerLeave={() => setHovering(false)}
+        onPointerLeave={() => { clearHover(); setHovering(false); }}
         onFocus={() => setFocused(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
@@ -55,18 +62,20 @@ export default function ProjectOverview() {
             type="button"
             aria-pressed={index === active}
             aria-label={`${label}, ${value}`}
-            onClick={() => setActive(index)}
-            onFocus={() => setActive(index)}
+            onClick={() => { clearHover(); setActive(index); }}
+            onFocus={() => { clearHover(); setActive(index); }}
             onPointerEnter={(event) => {
               if (event.pointerType !== "mouse") return;
               setHovering(true);
-              setActive(index);
+              clearHover();
+              hoverTimer.current = setTimeout(() => setActive(index), 140);
             }}
-            className={`group flex min-h-24 cursor-pointer flex-col justify-center gap-2 border-b border-white/30 px-1 py-2 text-left motion-safe:transition-colors sm:px-2 lg:min-h-0 lg:border-0 lg:pb-3 ${index % 2 === 0 ? "lg:items-end lg:text-right" : "lg:items-start"} ${index < 2 ? "lg:justify-end" : "lg:justify-start"}`}
+            onPointerLeave={clearHover}
+            className={`${styles.fact} group flex min-h-24 cursor-pointer flex-col justify-center gap-2 border-b border-white/30 px-1 py-2 text-left motion-safe:transition-colors sm:px-2 lg:min-h-0 lg:border-0 lg:pb-3 ${index % 2 === 0 ? "lg:items-end lg:text-right" : "lg:items-start"} ${index < 2 ? "lg:justify-end" : "lg:justify-start"}`}
           >
-            <span className="text-[11px] font-semibold tracking-widest text-white/85 uppercase lg:group-aria-[pressed=false]:invisible">{label}</span>
-            <span className="font-display text-[clamp(1.15rem,3vw,2.5rem)] leading-none text-white/65 uppercase group-hover:text-white group-aria-[pressed=true]:text-white">{value}</span>
-            {detail && index === active && <span className="max-w-sm text-xs leading-snug sm:text-sm">{detail}</span>}
+            <span className={`${styles.label} text-[11px] font-semibold tracking-widest text-white/85 uppercase`}>{label}</span>
+            <span className={`${styles.value} font-display text-[clamp(1.15rem,3vw,2.5rem)] leading-none text-white/65 uppercase group-aria-[pressed=true]:text-white`}>{value}</span>
+            <span aria-hidden={index !== active} className={`${styles.detail} max-w-sm text-xs leading-snug sm:text-sm`}>{detail}</span>
           </button>
         ))}
       </div>

@@ -1,10 +1,12 @@
+import AmenityCarousel, { type Amenity } from "@/components/Reusable/AmenityCarousel";
+
 type ElementSceneProps = {
   id: string;
   number: string;
   name: string;
   title: string;
   description: string;
-  amenities: readonly string[];
+  amenities: readonly Amenity[];
   next?: { id: string; label: string };
 };
 
@@ -22,40 +24,28 @@ export default function ElementScene({
       id={id}
       aria-labelledby={`${id}-heading`}
     >
-      <div className="grid min-h-svh content-end gap-5 px-4 pt-28 pb-[9svh] font-display text-[#fefefe] sm:px-6 lg:grid-cols-2 lg:items-start lg:px-[50px]">
+      <div className="grid min-h-svh content-end gap-4 px-4 pt-24 pb-[max(1.5rem,env(safe-area-inset-bottom))] font-display text-[#fefefe] sm:gap-5 sm:px-6 lg:grid-cols-2 lg:items-start lg:px-[50px] lg:pb-[9svh]">
         <div data-chapter-copy>
           <p className="mb-2 text-[11px] font-semibold tracking-[0.14em] uppercase">
             {number} / 05 · {name}
           </p>
-          <h2 id={`${id}-heading`} className="text-3xl leading-none tracking-tight sm:text-[40px]">
+          <h2 id={`${id}-heading`} className="text-[clamp(1.6rem,7vw,2rem)] leading-tight tracking-tight sm:text-[40px]">
             {title}
           </h2>
-          <p className="mt-2 max-w-md text-sm leading-snug text-white/90 sm:text-base">
+          <p className="mt-2 max-w-md text-[13px] leading-snug text-white/90 sm:text-base">
             {description}
           </p>
           {next && (
             <a
               href={`#go-${next.id}`}
-              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold tracking-widest uppercase hover:underline"
+              className="mt-2 inline-flex min-h-10 items-center gap-2 text-[11px] font-semibold tracking-widest uppercase transition-colors hover:text-[#ff9b9d]"
             >
               Next: {next.label}
               <span aria-hidden="true">↓</span>
             </a>
           )}
         </div>
-        <ul data-chapter-cards className="grid grid-cols-3 gap-2 sm:gap-4">
-          {amenities.map((amenity) => (
-            <li
-              key={amenity}
-              className="flex min-h-20 flex-col justify-between gap-2 rounded-lg border border-white/15 bg-white/5 p-2 text-xs backdrop-blur-sm sm:min-h-32 sm:p-4 sm:text-sm"
-            >
-              <span className="self-end rounded-full bg-black/35 px-2 py-0.5 text-[9px] uppercase">
-                Soon
-              </span>
-              {amenity}
-            </li>
-          ))}
-        </ul>
+        <AmenityCarousel amenities={amenities} name={name} />
       </div>
     </section>
   );

@@ -13,41 +13,23 @@ type CameraPose = {
 type CameraCue = { at: number; pose: CameraPose };
 
 const hero: CameraPose = { position: [0, 27, 11.8], lookAt: [0, 0.9, 0], lift: 0.15, roll: 0 };
-const water: CameraPose = { position: [-1.2, 4.5, 1.15], lookAt: [2.55, 0.9, 4.2], lift: 0.07, roll: 0.20 };
-const waterGlide: CameraPose = { position: [-1.65, 4.4, 1.65], lookAt: [2.7, 0.85, 4.2], lift: 0.07, roll: 0.21 };
-const earth: CameraPose = { position: [-1.7, 4.4, 5.1], lookAt: [3.08, 0.9, 4], lift: 0.025, roll: 0.21 };
-const earthGlide: CameraPose = { position: [-1.55, 4.55, 5.55], lookAt: [3.25, 0.85, 4], lift: 0.025, roll: 0.22 };
-const bank: CameraPose = { position: [5.5, 8.7, 7], lookAt: [4.5, 0.9, 2.2], lift: 0.06, roll: -0.08 };
-const fire: CameraPose = { position: [8.6, 4.5, -5.8], lookAt: [4.5, 0.85, -3.4], lift: 0.06, roll: -0.22 };
-const fireGlide: CameraPose = { position: [7.3, 4.25, -7.3], lookAt: [4.45, 0.9, -3.4], lift: 0.045, roll: -0.16 };
-const air: CameraPose = { position: [-7.3, 5.5, -6.3], lookAt: [-4.6, 0.85, 0.25], lift: 0.08, roll: 0.16 };
-const airGlide: CameraPose = { position: [-9, 6.2, -6.4], lookAt: [-4.75, 0.85, 0.5], lift: 0.1, roll: 0.15 };
-const space: CameraPose = { position: [0.5, 8.2, -7.4], lookAt: [-3.1, 0.8, -1.2], lift: 0.06, roll: -0.32 };
-const spaceGlide: CameraPose = { position: [1.8, 7.1, -6.8], lookAt: [-3.4, 0.9, -0.9], lift: 0.06, roll: -0.2 };
 
-const orbit: CameraPose = { position: [-12, 16, -1], lookAt: [-3, 0.9, -0.8], lift: 0.1, roll: -0.18 };
-const earthApproach: CameraPose = { position: [-11, 14, -1], lookAt: [2, 0.9, 3], lift: 0.09, roll: 0.08 };
-const waterApproach: CameraPose = { position: [4, 8, -0.2], lookAt: [3, 0.9, 3.6], lift: 0.06, roll: 0.06 };
-const airApproach: CameraPose = { position: [-5, 7, -2.5], lookAt: [-3, 0.9, 1], lift: 0.08, roll: 0.12 };
-
+// The logo lies on X/Z. Trace the large lobe counterclockwise as seen from
+// the hero, cross the centre, then finish in close-up on the small lobe.
 export const infinityCameraTrack: readonly [CameraCue, ...CameraCue[]] = [
-  { at: 0, pose: hero },
   { at: 0.036, pose: hero },
-  { at: 0.078, pose: orbit },
-  { at: 0.118, pose: space },
-  { at: 0.231, pose: spaceGlide },
-  { at: 0.268, pose: earthApproach },
-  { at: 0.329, pose: earth },
-  { at: 0.39, pose: earthGlide },
-  { at: 0.418, pose: bank },
-  { at: 0.464, pose: fire },
-  { at: 0.507, pose: fireGlide },
-  { at: 0.538, pose: waterApproach },
-  { at: 0.583, pose: water },
-  { at: 0.631, pose: waterGlide },
-  { at: 0.657, pose: airApproach },
-  { at: 0.704, pose: air },
-  { at: 0.746, pose: airGlide },
+  { at: 0.081, pose: { position: [-4, 10, 7], lookAt: [-2.7, 0.85, 0.1], lift: 0.07, roll: 0.05 } },
+  { at: 0.137, pose: { position: [-3, 5.7, 8], lookAt: [1.8, 0.85, 3.65], lift: 0.05, roll: 0.12 } },
+  { at: 0.195, pose: { position: [0, 4.8, 8.1], lookAt: [4.8, 0.85, 4.2], lift: 0.05, roll: 0.2 } },
+  { at: 0.26, pose: { position: [6, 5.6, 8], lookAt: [6.65, 0.85, 2], lift: 0.06, roll: 0.09 } },
+  { at: 0.35, pose: { position: [10.3, 4.6, 2.6], lookAt: [6.7, 0.85, -1.6], lift: 0.05, roll: -0.14 } },
+  { at: 0.41, pose: { position: [10, 5.3, -5], lookAt: [4.8, 0.85, -4.2], lift: 0.06, roll: -0.21 } },
+  { at: 0.487, pose: { position: [6, 4.9, -7.9], lookAt: [1, 0.85, -3.2], lift: 0.06, roll: -0.17 } },
+  { at: 0.55, pose: { position: [1, 6.2, -5.4], lookAt: [-2.9, 0.85, 0], lift: 0.07, roll: -0.04 } },
+  { at: 0.606, pose: { position: [-0.9, 4.6, 4.1], lookAt: [-6.1, 0.85, 2.5], lift: 0.05, roll: 0.18 } },
+  { at: 0.654, pose: { position: [-5, 5.2, 5.9], lookAt: [-7.55, 0.85, 0.8], lift: 0.06, roll: 0.13 } },
+  { at: 0.724, pose: { position: [-11, 4.6, 2.4], lookAt: [-7, 0.85, -1.9], lift: 0.07, roll: -0.16 } },
+  { at: 0.753, pose: { position: [-10, 7.1, -5.7], lookAt: [-3.7, 0.85, -1.5], lift: 0.09, roll: -0.08 } },
 ];
 
 export const infinityBackgroundTrack = [

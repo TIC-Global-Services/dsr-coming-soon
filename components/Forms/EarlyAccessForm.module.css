@@ -1,0 +1,31 @@
+.dialog { position: fixed; inset: 0; margin: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; border: 0; padding: 24px; background: #000c; color: white; overflow-y: auto; font-family: var(--font-funnel-display), sans-serif; }
+.dialog::backdrop { background: transparent; }
+.dialog[open] { display: grid; place-items: center; }
+.content { width: min(100%, 760px); padding: 60px 0; }
+.close { position: absolute; right: max(24px, 4vw); top: 24px; width: 44px; height: 44px; border: 1px solid #ffffff50; border-radius: 50%; font-size: 28px; line-height: 1; transition: background 250ms; }
+.close:hover { background: #ffffff20; }
+.progress { margin: 0 0 28px 41px; color: #ffffff80; font-size: 11px; letter-spacing: .16em; }
+.heading { display: flex; gap: 18px; align-items: baseline; }
+.heading > span { flex-shrink: 0; font-size: 16px; }
+.content h2 { font-size: 24px; line-height: 32px; font-weight: 400; }
+.fields { display: flex; gap: 16px; margin: 32px 0 0 41px; }
+.fields input { min-width: 0; width: 100%; background: transparent; border: 0; border-bottom: 1px solid #ffffff4d; border-radius: 0; padding: 8px 0 12px; font-family: var(--font-anthropic-sans-display), sans-serif; font-size: 20px; outline: none; transition: border-color 250ms; }
+.fields input:focus { border-color: white; }
+.fields input::placeholder { color: #ffffff45; }
+.fields .code { width: 78px; flex-shrink: 0; }
+.consent { display: flex; align-items: flex-start; gap: 10px; margin: 24px 0 0 41px; max-width: 620px; font-size: 12px; line-height: 1.6; color: #ffffffb3; }
+.consent input { margin-top: 4px; accent-color: #c42b2c; }
+.consent a { text-decoration: underline; text-underline-offset: 3px; }
+.error { margin: 8px 0 0 41px; min-height: 20px; font-size: 12px; color: #ff9b9d; }
+.actions { display: flex; align-items: center; gap: 14px; margin-left: 41px; flex-wrap: wrap; }
+.next { min-width: 90px; min-height: 40px; border-radius: 200px; background: white; color: black; padding: 8px 24px; font-size: 16px; font-weight: 600; transition: background 250ms, box-shadow 250ms; }
+.next:hover { background: #f7d5d5; box-shadow: 0 0 28px #c42b2c35; }
+.back { min-height: 40px; padding: 8px 12px; color: #ffffffaa; }
+.enter { font-size: 12px; }
+.message { margin: 20px 0 28px; color: #ffffffb3; line-height: 1.6; }
+.dialog button:focus-visible, .consent a:focus-visible { outline: 2px solid #f87073; outline-offset: 4px; }
+.dialog button:disabled { opacity: .6; }
+@media(prefers-reduced-motion: no-preference) { .step { animation: reveal 350ms ease-out; } @keyframes reveal { from { opacity: 0; } to { opacity: 1; } } }
+@media(max-width: 600px) { .dialog { padding: 20px; } .content h2 { font-size: 21px; } .heading { gap: 12px; } .progress, .fields, .actions, .error, .consent { margin-left: 30px; } .enter { display: none; } }
+
+.stepNumber { display: inline-flex; gap: 8px; align-items: center; }

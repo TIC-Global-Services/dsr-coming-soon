@@ -5,10 +5,9 @@ import type { Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { projectSite } from "@/data/Content/ProjectLocation";
 import styles from "./ProjectLocation.module.css";
+import type { LocationRoute } from "./locationRoute";
 
-type Destination = { name: string; coordinates: [number, number] };
-
-export default function LocationMap({ destination }: { destination: Destination }) {
+export default function LocationMap({ route, name }: { route: LocationRoute | null; name: string }) {
   const element = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<LeafletMap | null>(null);
 
@@ -26,6 +25,7 @@ export default function LocationMap({ destination }: { destination: Destination 
         zoomAnimation: false,
         attributionControl: false,
       });
+      instance.setView(projectSite, 13);
       leaflet.control.attribution({ prefix: false }).addTo(instance);
       leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
@@ -47,22 +47,24 @@ export default function LocationMap({ destination }: { destination: Destination 
   }, []);
 
   useEffect(() => {
-    if (!map) return;
+    if (!map || !route) return;
     let disposed = false;
     let layer: import("leaflet").LayerGroup | undefined;
 
     void import("leaflet").then((leaflet) => {
       if (disposed) return;
+      const tooltip = document.createElement("span");
+      tooltip.textContent = route.match;
       layer = leaflet.layerGroup([
-        leaflet.polyline([projectSite, destination.coordinates], {
-          color: "#ff6574", weight: 2, dashArray: "5 7", interactive: false,
+        leaflet.polyline(route.points, {
+          color: "#ff6574", weight: 3, className: styles.route, interactive: false,
         }),
-        leaflet.circleMarker(destination.coordinates, {
+        leaflet.circleMarker(route.destination, {
           radius: 6, color: "#f04455", weight: 2, fillColor: "#fff", fillOpacity: 1,
-        }).bindTooltip(destination.name),
+        }).bindTooltip(tooltip),
       ]).addTo(map);
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      map.fitBounds(leaflet.latLngBounds(projectSite, destination.coordinates), {
+      map.fitBounds(leaflet.latLngBounds(route.points), {
         padding: [45, 36], maxZoom: 15, animate: !reduced,
       });
     });
@@ -71,7 +73,7 @@ export default function LocationMap({ destination }: { destination: Destination 
       disposed = true;
       layer?.remove();
     };
-  }, [map, destination]);
+  }, [map, route]);
 
-  return <div ref={element} role="region" aria-label="Interactive OpenStreetMap of Kondapur and the selected nearby place" className={styles.map} />;
+  return <div ref={element} role="region" aria-label={`OpenStreetMap driving route to ${name}`} className={styles.map} />;
 }

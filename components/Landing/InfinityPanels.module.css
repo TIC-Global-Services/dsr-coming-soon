@@ -32,13 +32,11 @@
 
 .panel :global([data-chapter-copy]) {
   opacity: var(--chapter-reveal, 1);
-  filter: blur(calc((1 - var(--chapter-reveal, 1)) * 5px));
 }
 
 .panel :global([data-chapter-cards] > li) {
   --card-fade: clamp(0, calc(var(--chapter-reveal, 1) * 1.5 - var(--card-lag, 0)), 1);
   opacity: var(--card-fade);
-  filter: blur(calc((1 - var(--card-fade)) * 5px));
 }
 
 .panel :global([data-chapter-cards] > li:nth-child(2)) { --card-lag: 0.2; }

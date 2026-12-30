@@ -8,8 +8,8 @@ const layers = {
   space: { count: 128, color: "#f3eaff", drift: [0, 0], opacity: 0.84 },
   earth: { count: 64, color: "#cbde9f", drift: [0.019, 0.043], opacity: 0.73 },
   fire: { count: 96, color: "#ffc27d", drift: [0.014, -0.105], opacity: 0.88 },
-  water: { count: 76, color: "#d4f4ff", drift: [0.009, 0.088], opacity: 0.76 },
-  air: { count: 54, color: "#e8fffa", drift: [0.108, -0.011], opacity: 0.54 },
+  water: { count: 92, color: "#d4f4ff", drift: [0.009, 0.088], opacity: 0.76 },
+  air: { count: 62, color: "#e8fffa", drift: [0.108, -0.011], opacity: 0.54 },
 };
 
 type Element = keyof typeof layers;
@@ -70,6 +70,50 @@ function drawParticle(ctx: CanvasRenderingContext2D, element: Element, size: num
       ctx.stroke();
       break;
   }
+}
+
+function drawWater(ctx: CanvasRenderingContext2D, size: number) {
+  const radius = size * 1.65;
+  // Translucent volume, a bright rim and a small reflected highlight.
+  const glass = ctx.createRadialGradient(-radius * 0.35, -radius * 0.4, 0, 0, 0, radius);
+  glass.addColorStop(0, "#f2fcffb3");
+  glass.addColorStop(0.25, "#c7efff33");
+  glass.addColorStop(0.72, "#87d5ee0a");
+  glass.addColorStop(1, "#d4f4ff80");
+  ctx.fillStyle = glass;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, radius * 0.72, radius, -0.12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#e9fbff99";
+  ctx.lineWidth = 0.65;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, radius * 0.72, radius, -0.12, Math.PI, Math.PI * 1.55);
+  ctx.stroke();
+
+}
+
+function drawWind(ctx: CanvasRenderingContext2D, size: number, phase: number, time: number, width: number) {
+  const length = Math.min(width * 0.24, 100 + size * 36);
+  const wave = Math.sin(time * 0.65 + phase);
+  const stream = ctx.createLinearGradient(-length / 2, 0, length / 2, 0);
+  stream.addColorStop(0, "#e8fffa00");
+  stream.addColorStop(0.4, "#e8fffa66");
+  stream.addColorStop(0.72, "#f2fffdcc");
+  stream.addColorStop(1, "#e8fffa00");
+  ctx.strokeStyle = stream;
+  for (let strand = 0; strand < (size > 2.4 ? 3 : 1); strand++) {
+    const offset = strand * (4 + size);
+    ctx.lineWidth = strand === 0 ? 1.1 : 0.55;
+    ctx.beginPath();
+    ctx.moveTo(-length / 2, offset + wave * 8);
+    ctx.bezierCurveTo(-length * 0.15, offset - 14 - wave * 10, length * 0.12, offset + 16 + wave * 12, length / 2, offset - wave * 6);
+    ctx.stroke();
+  }
+  // A tiny suspended mote makes the current's direction legible.
+  ctx.fillStyle = "#edfffbbb";
+  ctx.beginPath();
+  ctx.arc(length * 0.2, wave * 2, size * 0.35, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function drawMeteors(
@@ -157,7 +201,7 @@ export default function ElementParticles() {
       for (let index = 0; index < count; index++) {
         const { x, y, size, phase, speed } = particles[scene][index];
         const sway = Math.sin(time * speed + phase);
-        const px = wrap(x + time * speed * drift[0] + (scene === "earth" ? sway * 0.034 : 0));
+        const px = wrap(x + time * speed * drift[0] + (scene === "earth" ? sway * 0.034 : scene === "water" ? sway * 0.007 : 0));
         const py = wrap(y + time * speed * drift[1] + (scene === "air" ? sway * 0.023 : 0));
         const edge = Math.min(1, px * 13, py * 13, (1 - px) * 13, (1 - py) * 13);
         const shimmer = scene === "space" || scene === "fire" ? 0.73 + sway * 0.27 : 1;
@@ -171,7 +215,12 @@ export default function ElementParticles() {
         context.lineWidth = scene === "air" ? 1.2 : 1.05;
         context.lineCap = "round";
         context.globalAlpha = opacity * edge * shimmer * textArea * strength;
-        drawParticle(context, scene, size);
+        if (scene === "water") drawWater(context, size);
+        else if (scene === "air") {
+          context.globalAlpha *= 0.45 + 0.55 * Math.pow(Math.sin(time * 0.38 + phase), 2);
+          context.rotate(-0.12 + Math.sin(phase) * 0.1);
+          drawWind(context, size, phase, time, width);
+        } else drawParticle(context, scene, size);
         context.restore();
       }
 

@@ -1,0 +1,12 @@
+.fact { outline-offset: 6px; }
+.detail { min-height: 4lh; opacity: 0; transition: opacity 260ms ease-out; }
+.fact[aria-pressed="true"] .detail { opacity: 1; transition-duration: 480ms; }
+.value { transition: color 480ms ease; }
+.label { transition: opacity 400ms ease; }
+@media (min-width: 1024px) {
+  .detail { min-height: 3lh; }
+  .fact[aria-pressed="false"] .label { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail, .label, .value { transition: none; }
+}
