@@ -16,7 +16,7 @@ export default function Hero() {
           Coming Soon
         </h1>
         <Timer targetDate={launchDate} />
-        <p className="font-display text-xs tracking-wide text-white/75">
+        <p className="font-display uppercase  tracking-wide text-white/75">
           Kondapur, Hyderabad
         </p>
       </div>
