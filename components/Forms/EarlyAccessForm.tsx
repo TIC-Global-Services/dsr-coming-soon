@@ -8,7 +8,6 @@ import styles from "./EarlyAccessForm.module.css";
 
 const steps = [
   { key: "firstName", title: "Tell us a little about yourself.", placeholder: "What should we call you?", type: "text", autoComplete: "name" },
-  { key: "email", title: "Where can we reach you?", placeholder: "Your email address", type: "email", autoComplete: "email" },
   { key: "phoneNumber", title: "Let’s stay connected.", placeholder: "Your mobile number", type: "tel", autoComplete: "tel-national" },
 ] as const;
 
@@ -17,7 +16,7 @@ export default function EarlyAccessForm({ open, onClose }: { open: boolean; onCl
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(0);
-  const [values, setValues] = useState({ firstName: "", email: "", phoneNumber: "", countryCode: "+91" });
+  const [values, setValues] = useState({ firstName: "", phoneNumber: "", countryCode: "+91" });
   const [consent, setConsent] = useState(false);
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
@@ -46,7 +45,7 @@ export default function EarlyAccessForm({ open, onClose }: { open: boolean; onCl
     if (busy.current) return;
     setError("");
     if (step === 0 && values.firstName.trim().length < 2) { setError("Please enter your name."); return; }
-    if (step < 2) { setStep(step + 1); return; }
+    if (step < 1) { setStep(step + 1); return; }
     const phone = values.phoneNumber.replace(/[\s()-]/g, "");
     if (!/^\d{7,15}$/.test(phone) || !/^\+[1-9]\d{0,3}$/.test(values.countryCode) || values.countryCode.replace('+', '').length + phone.length > 15) { setError("Please enter a valid country code and mobile number."); return; }
     if (!consent) { setError("Please confirm that we may contact you."); return; }
@@ -69,15 +68,15 @@ export default function EarlyAccessForm({ open, onClose }: { open: boolean; onCl
           <div key={step} className={styles.step}>
             <div className={styles.heading}><span aria-hidden="true" className={styles.stepNumber}>{step + 1}<Image src="/assets/form/step-arrow.svg" width={16} height={16} alt="" /></span><h2 id="access-title">{field.title}</h2></div>
             <div className={styles.fields}>
-              {step === 2 && <><label className="sr-only" htmlFor="access-code">Country code</label><input id="access-code" className={styles.code} type="tel" aria-label="Country code" value={values.countryCode} onChange={e => setValues({ ...values, countryCode: e.target.value })} required disabled={pending} maxLength={5} /></>}
+              {step === 1 && <><label className="sr-only" htmlFor="access-code">Country code</label><input id="access-code" className={styles.code} type="tel" aria-label="Country code" value={values.countryCode} onChange={e => setValues({ ...values, countryCode: e.target.value })} required disabled={pending} maxLength={5} /></>}
               <label className="sr-only" htmlFor={`access-${field.key}`}>{field.placeholder}</label>
-              <input ref={input} id={`access-${field.key}`} type={field.type} autoComplete={field.autoComplete} placeholder={field.placeholder} value={values[field.key]} onChange={e => setValues({ ...values, [field.key]: e.target.value })} required disabled={pending} maxLength={field.key === "firstName" ? 100 : field.key === "email" ? 254 : 20} aria-describedby={error ? "access-error" : undefined} aria-invalid={!!error} />
+              <input ref={input} id={`access-${field.key}`} type={field.type} autoComplete={field.autoComplete} placeholder={field.placeholder} value={values[field.key]} onChange={e => setValues({ ...values, [field.key]: e.target.value })} required disabled={pending} maxLength={field.key === "firstName" ? 100 : 20} aria-describedby={error ? "access-error" : undefined} aria-invalid={!!error} />
             </div>
-            {step === 2 && <label className={styles.consent}><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} required disabled={pending} /><span>I agree to be contacted about Infinity by DSR and have read the <Link href="/privacy-policy" target="_blank">Privacy Policy</Link>.</span></label>}
+            {step === 1 && <label className={styles.consent}><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} required disabled={pending} /><span>I agree to be contacted about Infinity by DSR and have read the <Link href="/privacy-policy" target="_blank">Privacy Policy</Link>.</span></label>}
             <p id="access-error" className={styles.error} role="alert">{error}</p>
             <div className={styles.actions}>
               {step > 0 && <button type="button" className={styles.back} disabled={pending} onClick={() => { setError(""); setStep(step - 1); }}>Back</button>}
-              <button type="submit" className={styles.next} disabled={pending}>{pending ? "Sending…" : step === 2 ? "Get early access" : "Next"}</button>
+              <button type="submit" className={styles.next} disabled={pending}>{pending ? "Sending…" : step === 1 ? "Get early access" : "Next"}</button>
               {!pending && <span className={styles.enter}>press <strong>Enter ↵</strong></span>}
             </div>
           </div>

@@ -11,8 +11,8 @@ export async function POST(request: Request) {
     data = JSON.parse(text);
   } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
   if (!data || typeof data !== "object") return Response.json({ error: "Invalid request" }, { status: 400 });
-  const { firstName, email, phoneNumber, countryCode, consent } = data;
-  if (typeof firstName !== "string" || firstName.trim().length < 2 || firstName.length > 100 || typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof phoneNumber !== "string" || !/^\d{7,15}$/.test(phoneNumber) || typeof countryCode !== "string" || !/^\+[1-9]\d{0,3}$/.test(countryCode) || phoneNumber.length + countryCode.length - 1 > 15 || consent !== true) {
+  const { firstName, phoneNumber, countryCode, consent } = data;
+  if (typeof firstName !== "string" || firstName.trim().length < 2 || firstName.length > 100 || typeof phoneNumber !== "string" || !/^\d{7,15}$/.test(phoneNumber) || typeof countryCode !== "string" || !/^\+[1-9]\d{0,3}$/.test(countryCode) || phoneNumber.length + countryCode.length - 1 > 15 || consent !== true) {
     return Response.json({ error: "Please check your contact details and consent." }, { status: 400 });
   }
   const secret = process.env.PROPFLO_SECRET_KEY;
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     }
   }
   const body = {
-    firstName: firstName.trim(), email: email.trim(), phoneNumber, countryCode,
+    firstName: firstName.trim(), phoneNumber, countryCode,
     sourceTypeId: "63d0b9d334ab113dbd2c5923", sourceId: "6569c25fbe363264d495f9aa",
     campaignName: attribution.utm_campaign || "DSR Infinity Early Access",
     description: "Early access enquiry for DSR Infinity, Kondapur. Visitor consented to contact about this project.",

@@ -1,5 +1,5 @@
 .form { margin: 32px auto 0; max-width: 580px; }
-.fields { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
+.fields { border: 0; display: grid; grid-template-columns: 1fr; gap: 12px; min-width: 0; }
 .fields > input, .phone { width: 100%; min-width: 0; height: 44px; border: 1px solid #ffffff65; border-radius: 32px; background: #0001; }
 .fields input { min-width: 0; font-family: var(--font-anthropic-sans-display), sans-serif; font-size: 13px; }
 .fields > input { padding: 0 18px; }

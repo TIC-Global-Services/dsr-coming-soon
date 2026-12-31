@@ -19,7 +19,6 @@ export default function FooterForm() {
     if (busy.current) return;
     const data = new FormData(event.currentTarget);
     const firstName = String(data.get("firstName") || "").trim();
-    const email = String(data.get("email") || "").trim();
     const phoneNumber = String(data.get("phoneNumber") || "").replace(/[\s()-]/g, "");
     const countryCode = String(data.get("countryCode") || "+91").trim();
     if (firstName.length < 2) { setError("Please enter your full name."); return; }
@@ -28,7 +27,7 @@ export default function FooterForm() {
     setPending(true);
     setError("");
     try {
-      const response = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ firstName, email, phoneNumber, countryCode, consent: data.get("consent") === "on", attribution: attribution.current }) });
+      const response = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ firstName, phoneNumber, countryCode, consent: data.get("consent") === "on", attribution: attribution.current }) });
       if (!response.ok) throw new Error("Submission failed");
       setDone(true);
     } catch { setError("We couldn’t send your enquiry. Please try again shortly."); }
@@ -37,8 +36,6 @@ export default function FooterForm() {
     <fieldset disabled={pending} className={styles.fields}>
       <label className="sr-only" htmlFor="footer-name">Full name</label>
       <input id="footer-name" name="firstName" autoComplete="name" placeholder="Your full name" required minLength={2} maxLength={100} />
-      <label className="sr-only" htmlFor="footer-email">Email address</label>
-      <input id="footer-email" name="email" type="email" autoComplete="email" placeholder="Email address" required maxLength={254} />
       <div className={styles.phone}>
         <label className="sr-only" htmlFor="footer-code">Country code</label>
         <input id="footer-code" name="countryCode" type="tel" autoComplete="tel-country-code" defaultValue="+91" required maxLength={5} aria-label="Country code" />
