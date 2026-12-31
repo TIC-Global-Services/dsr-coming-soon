@@ -15,8 +15,8 @@ export async function POST(request: Request) {
   if (typeof firstName !== "string" || firstName.trim().length < 2 || firstName.length > 100 || typeof phoneNumber !== "string" || !/^\d{7,15}$/.test(phoneNumber) || typeof countryCode !== "string" || !/^\+[1-9]\d{0,3}$/.test(countryCode) || phoneNumber.length + countryCode.length - 1 > 15 || consent !== true) {
     return Response.json({ error: "Please check your contact details and consent." }, { status: 400 });
   }
-  const secret = process.env.PROPFLO_SECRET_KEY;
-  const uuid = process.env.PROPFLO_PROJECT_UUID;
+  const secret = process.env.PROPFLO_SECRET_KEY?.trim();
+  const uuid = process.env.PROPFLO_PROJECT_UUID?.trim();
   if (!secret || !uuid) return Response.json({ error: "Registration temporarily unavailable" }, { status: 503 });
   const attribution: Record<string, string> = {};
   if (data.attribution && typeof data.attribution === "object") {
@@ -38,7 +38,15 @@ export async function POST(request: Request) {
       body: JSON.stringify(body), signal: AbortSignal.timeout(15000), cache: "no-store",
     });
     const result = await response.json().catch(() => null);
-    if (!response.ok || result?.success === false || result?.status === false || result?.error) return Response.json({ error: "Registration could not be completed" }, { status: 502 });
+    if (!response.ok || !result || result?.success === false || result?.status === false || result?.error || result?.data?.status === false) {
+      const code = response.status === 401 || response.status === 403 ? "CRM_AUTH_FAILED" : "CRM_REJECTED";
+      console.error("PropFlo submission failed", { code, upstreamStatus: response.status, errorCode: typeof result?.errorCode === "number" ? result.errorCode : undefined });
+      return Response.json({ error: "Registration could not be completed. Please try again shortly.", code }, { status: 502 });
+    }
     return Response.json({ success: true });
-  } catch { return Response.json({ error: "Registration could not be completed" }, { status: 502 }); }
+  } catch (error) {
+    const code = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError") ? "CRM_TIMEOUT" : "CRM_CONNECTION_FAILED";
+    console.error("PropFlo connection failed", { code });
+    return Response.json({ error: "Registration could not be completed. Please try again shortly.", code }, { status: code === "CRM_TIMEOUT" ? 504 : 502 });
+  }
 }
