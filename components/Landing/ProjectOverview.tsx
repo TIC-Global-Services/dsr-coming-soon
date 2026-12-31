@@ -36,7 +36,7 @@ export default function ProjectOverview() {
     <section ref={section} className="relative grid min-h-svh place-items-center px-4 pt-24 pb-24 text-white sm:px-8" aria-labelledby="overview-heading">
       <h2 id="overview-heading" className="sr-only">Project at a glance</h2>
       <div
-        className="relative grid w-full max-w-[1114px] grid-cols-2 gap-x-3 gap-y-5 lg:h-[400px] lg:gap-10"
+        className={`${styles.facts} relative grid w-full max-w-[1114px] grid-cols-2 gap-x-3 gap-y-5 lg:h-[400px] lg:gap-10`}
         data-chapter-copy
         onPointerLeave={() => { clearHover(); setHovering(false); }}
         onFocus={() => setFocused(true)}

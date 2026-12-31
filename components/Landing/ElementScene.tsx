@@ -25,7 +25,7 @@ export default function ElementScene({
       aria-labelledby={`${id}-heading`}
     >
       <div className="grid min-h-svh content-end gap-4 px-4 pt-24 pb-[max(1.5rem,env(safe-area-inset-bottom))] font-display text-[#fefefe] sm:gap-5 sm:px-6 lg:grid-cols-2 lg:items-start lg:px-[50px] lg:pb-[9svh]">
-        <div data-chapter-copy>
+        <div data-chapter-copy className="order-1 lg:order-0">
           <p className="mb-2 text-[11px] font-semibold tracking-[0.14em] uppercase">
             {number} / 05 · {name}
           </p>

@@ -64,9 +64,9 @@ export default function ProjectLocation() {
   return (
     <section ref={section} aria-labelledby="location-heading" className={styles.section}>
       <div className={styles.heading} data-chapter-copy>
-        <p className="font-display text-[11px] tracking-widest uppercase">Your neighbourhood</p>
+        <p className="font-display text-[11px] tracking-widest uppercase"><span className="lg:hidden">Location</span><span className="hidden lg:inline">Your neighbourhood</span></p>
         <h2 id="location-heading" className="mt-1 font-display text-2xl leading-tight font-bold tracking-tight uppercase lg:text-4xl">
-          Kondapur,<br className="hidden lg:block" /> <span className="text-[#eb5355]">Hyderabad</span>.
+          Kondapur,<br /> <span className="text-[#eb5355]">Hyderabad</span>.
         </h2>
       </div>
       <figure className={styles.figure}>
