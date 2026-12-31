@@ -38,6 +38,9 @@ export async function POST(request: Request) {
       body: JSON.stringify(body), signal: AbortSignal.timeout(15000), cache: "no-store",
     });
     const result = await response.json().catch(() => null);
+    if (response.ok && (result?.data?.errorCode === "DUPLICATE_LEAD_EXISTS" || result?.errorCode === "DUPLICATE_LEAD_EXISTS")) {
+      return Response.json({ success: true, alreadyRegistered: true });
+    }
     if (!response.ok || !result || result?.success === false || result?.status === false || result?.error || result?.data?.status === false) {
       const code = response.status === 401 || response.status === 403 ? "CRM_AUTH_FAILED" : "CRM_REJECTED";
       console.error("PropFlo submission failed", { code, upstreamStatus: response.status, errorCode: typeof result?.errorCode === "number" ? result.errorCode : undefined });
