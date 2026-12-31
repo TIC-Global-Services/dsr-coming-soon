@@ -1,3 +1,4 @@
+import FooterForm from "@/components/Forms/FooterForm";
 import FooterWordmark from "./FooterWordmark";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,11 +10,7 @@ export default function Footer() {
       <div className={styles.signup} data-chapter-copy>
         <p className={styles.eyebrow}>Step into what’s next.</p>
         <h2 id="footer-heading">Be first to<br />experience the <span>extraordinary</span></h2>
-        <div className={styles.form}>
-          <label className="sr-only" htmlFor="updates-email">Email address</label>
-          <input id="updates-email" type="email" autoComplete="email" placeholder="Enter your email address" />
-          <button type="button" disabled title="Email updates registration opens soon">Get Updates</button>
-        </div>
+        <FooterForm />
       </div>
       <FooterWordmark />
       <div className={styles.bottom}>
