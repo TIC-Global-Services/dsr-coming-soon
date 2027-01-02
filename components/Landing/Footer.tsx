@@ -19,8 +19,11 @@ export default function Footer() {
         <FooterForm />
       </div>
       {/* Takes whatever height is left, so the form and bottom bar always fit on screen. */}
-      <div className="flex w-full flex-1 items-end justify-center [container-type:size]">
-        <FooterWordmark />
+      {/* The absolute child gives Chrome a definite height for the wordmark's cqh units. */}
+      <div className="relative w-full flex-1">
+        <div className="absolute inset-0 flex items-end justify-center [container-type:size]">
+          <FooterWordmark />
+        </div>
       </div>
       <div className="mt-3 grid w-full grid-cols-[1fr_auto_1fr] items-center gap-6 text-[11px] text-[#a8a8a8] uppercase max-md:grid-cols-1 max-md:justify-items-center max-md:gap-1">
         <div className="flex gap-5">
