@@ -6,16 +6,14 @@ import { useIdlePrompt } from "@/components/Forms/useIdlePrompt";
 
 export default function EarlyAccessButton() {
   const [open, setOpen] = useState(false);
-  const [opened, setOpened] = useState(false);
   const [prompted, setPrompted] = useState(false);
 
   function show(unasked: boolean) {
     setPrompted(unasked);
     setOpen(true);
-    setOpened(true);
   }
 
-  useIdlePrompt(() => show(true), opened);
+  useIdlePrompt(() => show(true), open);
 
   return (
     <>
