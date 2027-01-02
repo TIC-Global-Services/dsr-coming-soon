@@ -9,8 +9,8 @@
 .phone input { height: 100%; padding: 0 18px; border: 0; background: transparent; border-radius: 32px; }
 .phone input:first-of-type { width: 82px; flex-shrink: 0; border-right: 1px solid #ffffff30; border-radius: 32px 0 0 32px; }
 .phone input:last-of-type { width: 100%; }
-.consent { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 9px; text-align: left; font-size: 11px; line-height: 1.6; color: #ffffffb3; padding: 4px 8px; }
-.consent input { margin-top: 3px; accent-color: #c42b2c; }
+.consent { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 9px; text-align: center; font-size: 11px; line-height: 1.6; color: #ffffffb3; padding: 4px 8px; }
+.consent input { flex-shrink: 0; margin: 0; accent-color: #c42b2c; }
 .consent a { text-decoration: underline; text-underline-offset: 3px; }
 .fields button { grid-column: 1 / -1; justify-self: center; min-height: 44px; padding: 10px 32px; border-radius: 32px; background: #fff; color: #111; font-size: 15px; transition: background 250ms; }
 .fields button:hover { background: #f5c6c8; }
