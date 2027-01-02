@@ -31,6 +31,52 @@ export default function InfinityPanels({ chapters }: { chapters: readonly Chapte
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const compact = window.matchMedia("(max-height: 420px), (max-width: 300px)");
 
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    let animation = 0;
+    let settling = false;
+    let previous = window.scrollY;
+    let direction = 1;
+    let touching = false;
+
+    function settle() {
+      if (compact.matches || touching || document.querySelector("dialog[open]")) return;
+      const progress = readScrollProgress();
+      // Keep users in place while a chapter is fully revealed.
+      if (chapters.some(chapter => progress >= chapter.fadeIn[1] && progress <= (chapter.fadeOut?.[0] ?? 1))) return;
+      const next = direction > 0
+        ? chapters.find(chapter => chapter.fadeIn[1] > progress)
+        : [...chapters].reverse().find(chapter => chapter.fadeIn[1] <= progress);
+      if (!next) return;
+      const destination = next.anchor ?? (next.fadeIn[1] + (next.fadeOut?.[0] ?? 1)) / 2;
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      const start = window.scrollY;
+      const distance = range * destination - start;
+      if (reduced.matches) { window.scrollTo({ top: start + distance, behavior: "instant" }); return; }
+      const duration = Math.min(2400, 1400 + Math.abs(distance) * 0.55);
+      const started = performance.now();
+      settling = true;
+      function animate(now: number) {
+        const t = Math.min(1, (now - started) / duration);
+        const eased = t * t * t * (t * (t * 6 - 15) + 10);
+        window.scrollTo({ top: start + distance * eased, behavior: "instant" });
+        if (t < 1) animation = requestAnimationFrame(animate);
+        else { settling = false; animation = 0; }
+      }
+      animation = requestAnimationFrame(animate);
+    }
+
+    function onScroll() {
+      const y = window.scrollY;
+      if (Math.abs(y - previous) > 0.5) direction = y > previous ? 1 : -1;
+      previous = y;
+      update();
+      clearTimeout(settleTimer);
+      if (!settling) settleTimer = setTimeout(settle, 400);
+    }
+    function interrupt() { cancelAnimationFrame(animation); animation = 0; settling = false; clearTimeout(settleTimer); }
+    function touchStart() { touching = true; interrupt(); }
+    function touchEnd() { touching = false; clearTimeout(settleTimer); settleTimer = setTimeout(settle, 400); }
+
     function update() {
       const progress = readScrollProgress();
       panels.forEach((panel, index) => {
@@ -52,13 +98,24 @@ export default function InfinityPanels({ chapters }: { chapters: readonly Chapte
     }
 
     update();
-    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", interrupt, { passive: true });
+    window.addEventListener("keydown", interrupt);
+    window.addEventListener("touchstart", touchStart, { passive: true });
+    window.addEventListener("touchend", touchEnd, { passive: true });
+    window.addEventListener("touchcancel", touchEnd, { passive: true });
     window.addEventListener("hashchange", update);
     window.addEventListener("resize", update);
     reduced.addEventListener("change", update);
     compact.addEventListener("change", update);
     return () => {
-      window.removeEventListener("scroll", update);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchstart", touchStart);
+      window.removeEventListener("touchend", touchEnd);
+      window.removeEventListener("touchcancel", touchEnd);
+      interrupt();
+      window.removeEventListener("wheel", interrupt);
+      window.removeEventListener("keydown", interrupt);
       window.removeEventListener("hashchange", update);
       window.removeEventListener("resize", update);
       reduced.removeEventListener("change", update);
