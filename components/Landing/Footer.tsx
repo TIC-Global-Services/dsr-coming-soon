@@ -9,7 +9,7 @@ export default function Footer() {
   return (
     <footer
       aria-labelledby="footer-heading"
-      className="relative isolate flex min-h-svh flex-col items-center overflow-hidden px-[50px] pt-[max(150px,26svh)] pb-[7svh] font-display text-[#fefefe] max-md:px-5 max-md:pt-[max(120px,21svh)] max-md:pb-8"
+      className="relative isolate flex min-h-svh flex-col items-center overflow-hidden px-[50px] pt-[max(112px,14svh)] pb-[3svh] font-display text-[#fefefe] max-md:px-5 max-md:pt-[max(84px,11svh)] max-md:pb-3"
     >
       <div className="w-[min(100%,672px)] text-center opacity-[var(--chapter-reveal,1)]" data-chapter-copy>
         <p className="mb-1.5 text-[11px] uppercase">{footerCopy.eyebrow}</p>
@@ -18,8 +18,11 @@ export default function Footer() {
         </h2>
         <FooterForm />
       </div>
-      <FooterWordmark />
-      <div className="mt-[3svh] grid w-full grid-cols-[1fr_auto_1fr] items-center gap-6 text-[11px] text-[#a8a8a8] uppercase max-md:grid-cols-1 max-md:justify-items-center max-md:gap-[22px]">
+      {/* Takes whatever height is left, so the form and bottom bar always fit on screen. */}
+      <div className="flex w-full flex-1 items-end justify-center [container-type:size]">
+        <FooterWordmark />
+      </div>
+      <div className="mt-3 grid w-full grid-cols-[1fr_auto_1fr] items-center gap-6 text-[11px] text-[#a8a8a8] uppercase max-md:grid-cols-1 max-md:justify-items-center max-md:gap-1">
         <div className="flex gap-5">
           {legalLinks.map(({ name, href }) => <Link key={href} href={href}>{name}</Link>)}
         </div>

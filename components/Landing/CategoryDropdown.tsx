@@ -28,7 +28,11 @@ export default function CategoryDropdown({ names, selected, onSelect }: Props) {
       className="group relative z-2 max-lg:mx-auto max-lg:max-w-[335px]"
       onKeyDown={(event) => { if (event.key === "Escape") close(); }}
       onBlur={(event) => {
-        if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+        // Close when focus moves elsewhere (Tab). Safari doesn't focus tapped buttons; it
+        // focuses their nearest focusable ancestor (<main>), which must not close the menu.
+        const menu = event.currentTarget;
+        const next = event.relatedTarget;
+        if (next instanceof Node && !menu.contains(next) && !next.contains(menu)) menu.open = false;
       }}
     >
       <summary
