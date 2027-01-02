@@ -1,12 +1,7 @@
 import "server-only";
 import { projectSite } from "@/data/Content/ProjectLocation";
 import type { Coordinates, Landmark } from "@/data/Content/ProjectLocation";
-
-export type LocationRoute = {
-  points: Coordinates[];
-  destination: Coordinates;
-  match: string;
-};
+import type { LocationRoute } from "@/lib/location";
 
 const cache = new Map<string, LocationRoute>();
 

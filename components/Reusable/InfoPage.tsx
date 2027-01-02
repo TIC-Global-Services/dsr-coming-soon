@@ -4,13 +4,11 @@ import LiquidGrainBackground from "./LiquidGrainBackground";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export default function InfoPage({ title, eyebrow = "Infinity by DSR", children, themed = true }: { title: string; eyebrow?: string; children: ReactNode; themed?: boolean }) {
+export default function InfoPage({ title, eyebrow = "Infinity by DSR", children }: { title: string; eyebrow?: string; children: ReactNode }) {
   return <div className="relative isolate min-h-svh bg-[#080909] text-white">
-    {themed && <>
       <LiquidGrainBackground scenes={[{ at: 0, scene: "hero" }]} warp={0.72} grain={0.09} />
       <div className="pointer-events-none fixed inset-0 z-0 bg-black/35" />
       <div className="relative z-10"><Navbar /></div>
-    </>}
     <main className="relative z-1 min-h-[75svh] px-6 py-12 sm:px-12 sm:py-16">
     <div className="mx-auto max-w-3xl">
       <Link href="/" className="group inline-flex min-h-11 items-center gap-3 rounded-full border border-white/35 px-5 py-2.5 font-display text-sm text-white transition-colors hover:border-[#f87073] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f87073]">

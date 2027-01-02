@@ -2,6 +2,15 @@ export type Coordinates = [latitude: number, longitude: number];
 
 export const projectSite: Coordinates = [17.483803, 78.340014];
 
+export const locationCopy = {
+  eyebrow: "Your neighbourhood",
+  shortEyebrow: "Location",
+  city: "Kondapur",
+  state: "Hyderabad",
+  explore: "Explore nearby",
+  note: "Approximate travel figures. Times vary with traffic.",
+};
+
 export type Landmark = { name: string; distance: string; time: string; query: string };
 type LocationCategory = { name: string; places: Landmark[] };
 

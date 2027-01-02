@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { readScrollProgress } from "@/components/Reusable/scrollProgress";
-import styles from "./InfinityPanels.module.css";
 
 type FadeRange = readonly [number, number];
 type Chapter = {
@@ -124,13 +123,13 @@ export default function InfinityPanels({ chapters }: { chapters: readonly Chapte
   }, [chapters]);
 
   return (
-    <main ref={track} tabIndex={-1} className={styles.track}>
-      <div className={styles.stage}>
+    <main ref={track} tabIndex={-1} className="relative z-1 min-h-[calc(100svh+var(--journey-distance))] [--journey-distance:620svh] focus:outline-none compact:min-h-auto">
+      <div className="sticky top-0 h-svh compact:static compact:h-auto">
         {chapters.map((chapter) => (
           <div
             key={chapter.id}
             data-chapter-panel={chapter.id}
-            className={styles.panel}
+            className="pointer-events-none invisible absolute inset-0 opacity-[var(--chapter-opacity,0)] data-[visible=true]:pointer-events-auto data-[visible=true]:visible data-[visible=true]:opacity-[var(--chapter-opacity,1)] [&:first-child:not([data-visible])]:pointer-events-auto [&:first-child:not([data-visible])]:visible [&:first-child:not([data-visible])]:opacity-[var(--chapter-opacity,1)] compact:pointer-events-auto! compact:visible! compact:relative compact:opacity-100! compact:[--chapter-reveal:1]!"
           >
             {chapter.content}
           </div>
@@ -142,7 +141,7 @@ export default function InfinityPanels({ chapters }: { chapters: readonly Chapte
             key={chapter.id}
             id={`go-${chapter.id}`}
             aria-hidden="true"
-            className={styles.anchor}
+            className="pointer-events-none absolute left-0 h-px w-px compact:hidden"
             style={{ top: `calc(var(--journey-distance) * ${chapter.anchor})` }}
           />
         ),

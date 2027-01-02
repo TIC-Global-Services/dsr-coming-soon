@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import styles from "./NavbarControls.module.css";
 
 const bars = [4, 10, 15, 20, 13, 9, 5];
 
@@ -38,13 +37,14 @@ export default function SoundButton({ src }: { src: string }) {
         aria-label="Background music"
         aria-pressed={playing}
         onClick={toggleSound}
-        className={`${styles.sound} grid size-10 cursor-pointer place-items-center rounded-full bg-white text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white`}
+        className="grid size-10 cursor-pointer place-items-center rounded-full bg-white text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white transition-[transform,box-shadow] duration-[260ms] [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1.6),ease] motion-reduce:transition-none motion-safe:hover:[transform:translateY(-2px)_scale(1.12)] motion-safe:active:[transform:scale(0.92)] aria-pressed:text-[#a52134] aria-pressed:shadow-[0_0_0_3px_#df292d66]"
       >
         {playing ? (
-          <span className={styles.equalizer} aria-hidden="true">
+          <span className="flex size-5 items-center justify-center gap-px" aria-hidden="true">
             {bars.map((height, index) => (
               <span
                 key={index}
+                className="w-0.5 rounded-[1px] bg-current motion-safe:animate-sound-bar"
                 style={{ height, animationDelay: `${index * -95}ms` }}
               />
             ))}

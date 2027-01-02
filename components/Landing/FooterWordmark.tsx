@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import styles from "./Footer.module.css";
+import { footerCopy } from "@/data/Content/Footer";
 
 export default function FooterWordmark() {
   const wordmark = useRef<HTMLParagraphElement>(null);
@@ -54,5 +54,16 @@ export default function FooterWordmark() {
     };
   }, []);
 
-  return <p ref={wordmark} className={styles.wordmark} aria-hidden="true">INFINITY<span className={styles.wordmarkGlow}>INFINITY</span></p>;
+  return (
+    <p
+      ref={wordmark}
+      aria-hidden="true"
+      className="group relative mt-auto cursor-default bg-[linear-gradient(#a8a8a8_8%,#a0a0a04d_54%,#98989800)] bg-clip-text pt-[12svh] text-[clamp(70px,14vw,200px)] leading-[1.1] font-bold text-transparent max-md:pt-[10svh] max-md:text-[17vw]"
+    >
+      {footerCopy.wordmark}
+      <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_190px_110px_at_var(--glow-x,50%)_var(--glow-y,50%),#fff5e9_0%,#f1b9b0_24%,#c42b2c_50%,transparent_100%)] bg-clip-text pt-[inherit] text-transparent opacity-0 transition-opacity duration-[550ms] ease-[ease] group-data-[hovered=true]:opacity-100 motion-reduce:hidden [@media(hover:none)]:hidden">
+        {footerCopy.wordmark}
+      </span>
+    </p>
+  );
 }

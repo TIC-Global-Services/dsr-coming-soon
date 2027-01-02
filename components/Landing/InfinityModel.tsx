@@ -21,7 +21,6 @@ import type { Object3D } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { readScrollProgress, sampleScroll } from "@/components/Reusable/scrollProgress";
 import { infinityBackgroundTrack, infinityCameraTrack } from "@/data/Content/InfinityJourney";
-import styles from "./InfinityModel.module.css";
 
 const heroMotionDuration = 4.8;
 const heroMotionEnd = 0.055;
@@ -282,7 +281,7 @@ export default function InfinityModel() {
       />
       <canvas
         ref={canvasRef}
-        className={`${styles.canvas} invisible fixed inset-0 h-full w-full group-data-[model-ready=true]:visible`}
+        className="invisible fixed inset-0 h-full w-full [mask-composite:intersect] [mask-image:linear-gradient(#000_var(--haze-start,68%),rgb(0_0_0/32%)_82%,rgb(0_0_0/7%)_100%),radial-gradient(ellipse_58%_52%_at_0_0,rgb(0_0_0/var(--corner-opacity,1)),#000_100%)] group-data-[model-ready=true]:visible"
       />
     </div>
   );

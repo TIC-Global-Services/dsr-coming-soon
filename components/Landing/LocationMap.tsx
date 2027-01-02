@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { projectSite } from "@/data/Content/ProjectLocation";
-import styles from "./ProjectLocation.module.css";
-import type { LocationRoute } from "./locationRoute";
+import type { LocationRoute } from "@/lib/location";
 
 export default function LocationMap({ route, name }: { route: LocationRoute | null; name: string }) {
   const element = useRef<HTMLDivElement>(null);
@@ -57,7 +56,7 @@ export default function LocationMap({ route, name }: { route: LocationRoute | nu
       tooltip.textContent = route.match;
       layer = leaflet.layerGroup([
         leaflet.polyline(route.points, {
-          color: "#ff6574", weight: 3, className: styles.route, interactive: false,
+          color: "#ff6574", weight: 3, className: "motion-safe:animate-route-flow motion-safe:[stroke-dasharray:10_4]", interactive: false,
         }),
         leaflet.circleMarker(route.destination, {
           radius: 6, color: "#f04455", weight: 2, fillColor: "#fff", fillOpacity: 1,
@@ -75,5 +74,5 @@ export default function LocationMap({ route, name }: { route: LocationRoute | nu
     };
   }, [map, route]);
 
-  return <div ref={element} role="region" aria-label={`OpenStreetMap driving route to ${name}`} className={styles.map} />;
+  return <div ref={element} role="region" aria-label={`OpenStreetMap driving route to ${name}`} className="absolute inset-0 z-0 bg-[#101112]! [&_.leaflet-control-attribution]:bg-[#111e]! [&_.leaflet-control-attribution]:text-white! [&_.leaflet-control-attribution_a]:text-white! [&_.leaflet-control-attribution_a]:underline! [&_.leaflet-tile-pane]:[filter:grayscale(1)_invert(1)_brightness(0.77)_contrast(1.18)]" />;
 }

@@ -1,20 +1,31 @@
-const trackingKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_sourceType", "ad_id", "facebookAdId", "ad_name", "ad_set_id", "ad_set_name", "ad_campaign_id", "ad_campaign_name", "ad_form_id", "ad_form_name", "ad_medium", "ad_keyword", "ad_placement", "ad_device", "ad_click_id"];
+import { attributionKeys, attributionMaxLength } from "@/lib/leads";
 
+const storageKey = "dsr-attribution";
+
+function pick(read: (key: string) => unknown) {
+  const picked: Record<string, string> = {};
+  for (const key of attributionKeys) {
+    const value = read(key);
+    if (typeof value === "string" && value) picked[key] = value.slice(0, attributionMaxLength);
+  }
+  return picked;
+}
+
+/** Campaign parameters from this visit's URL, falling back to the last saved visit. */
 export function captureAttribution(): Record<string, string> {
-  let attribution: Record<string, string> = {};
-    const params = new URLSearchParams(window.location.search);
-    const current: Record<string, string> = {};
-    trackingKeys.forEach(key => { const value = params.get(key); if (value) current[key] = value.slice(0, 300); });
-    const click = params.get("gclid") || params.get("fbclid") || params.get("gbraid") || params.get("wbraid");
-    if (click && !current.ad_click_id) current.ad_click_id = click.slice(0, 300);
-    try {
-      const stored = JSON.parse(localStorage.getItem("dsr-attribution") || "{}");
-      const saved: Record<string, string> = {};
-      if (stored && typeof stored === "object") trackingKeys.forEach(key => {
-        if (typeof stored[key] === "string") saved[key] = stored[key].slice(0, 300);
-      });
-      attribution = Object.keys(current).length ? current : saved;
-      if (Object.keys(current).length) localStorage.setItem("dsr-attribution", JSON.stringify(current));
-    } catch { attribution = current; }
-  return attribution;
+  const params = new URLSearchParams(window.location.search);
+  const current = pick((key) => params.get(key));
+  const click = params.get("gclid") || params.get("fbclid") || params.get("gbraid") || params.get("wbraid");
+  if (click && !current.ad_click_id) current.ad_click_id = click.slice(0, attributionMaxLength);
+
+  try {
+    if (Object.keys(current).length) {
+      localStorage.setItem(storageKey, JSON.stringify(current));
+      return current;
+    }
+    const stored = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    return pick((key) => stored?.[key]);
+  } catch {
+    return current;
+  }
 }

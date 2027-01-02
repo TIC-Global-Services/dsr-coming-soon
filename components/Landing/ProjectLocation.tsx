@@ -1,147 +1,56 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { locationCategories } from "@/data/Content/ProjectLocation";
+import { useRef, useState } from "react";
+import { locationCategories, locationCopy, projectSite } from "@/data/Content/ProjectLocation";
+import CategoryDropdown from "./CategoryDropdown";
 import LocationMap from "./LocationMap";
-import { loadLocationRoute } from "./locationRoute";
-import type { LocationRoute } from "./locationRoute";
-import styles from "./ProjectLocation.module.css";
+import PlacePicker from "./PlacePicker";
 import { useChapterVisible } from "./useChapterVisible";
+import { useLocationRoute } from "./useLocationRoute";
 
-function centerRow(list: HTMLOListElement, index: number, behavior: ScrollBehavior) {
-  const height = list.children[index]?.getBoundingClientRect().height ?? 0;
-  list.scrollTo({ top: height * index, behavior });
-}
+const categoryNames = locationCategories.map(({ name }) => name);
 
 export default function ProjectLocation() {
   const [category, setCategory] = useState(0);
   const [selected, setSelected] = useState(0);
-  const [retry, setRetry] = useState(0);
-  const [result, setResult] = useState<{ query: string; route: LocationRoute | null; error?: string } | null>(null);
   const section = useRef<HTMLElement>(null);
-  const picker = useRef<HTMLOListElement>(null);
-  const dropdown = useRef<HTMLDetailsElement>(null);
-  const scrollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const visible = useChapterVisible(section);
   const group = locationCategories[category];
   const place = group.places[selected];
-  const currentResult = result?.query === place.query ? result : null;
-  const route = currentResult?.route ?? null;
-
-  useEffect(() => {
-    if (!visible) return;
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 18000);
-    const debounce = window.setTimeout(() => {
-      void loadLocationRoute(place, controller.signal).then(
-        (loaded) => {
-          if (!controller.signal.aborted) setResult({ query: place.query, route: loaded });
-        },
-        (error: unknown) => {
-          if (controller.signal.aborted) return;
-          setResult({ query: place.query, route: null, error: error instanceof Error ? error.message : "Route unavailable. Try again." });
-        },
-      ).finally(() => clearTimeout(timeout));
-    }, 300);
-    const timedOut = () => setResult({ query: place.query, route: null, error: "Route request timed out. Try again." });
-    controller.signal.addEventListener("abort", timedOut, { once: true });
-    return () => {
-      controller.signal.removeEventListener("abort", timedOut);
-      controller.abort();
-      clearTimeout(timeout);
-      clearTimeout(debounce);
-    };
-  }, [place, visible, retry]);
-
-  useEffect(() => () => clearTimeout(scrollTimer.current), []);
-
-  function select(index: number) {
-    setSelected(index);
-    if (picker.current) centerRow(picker.current, index, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth");
-  }
+  const { route, error, retry } = useLocationRoute(place, visible);
+  const destination = route ? route.destination.join("%2C") : encodeURIComponent(place.query);
 
   return (
-    <section ref={section} aria-labelledby="location-heading" className={styles.section}>
-      <div className={styles.heading} data-chapter-copy>
-        <p className="font-display text-[11px] tracking-widest uppercase"><span className="lg:hidden">Location</span><span className="hidden lg:inline">Your neighbourhood</span></p>
-        <h2 id="location-heading" className="mt-1 font-display text-2xl leading-tight font-bold tracking-tight uppercase lg:text-4xl">
-          Kondapur,<br /> <span className="text-[#eb5355]">Hyderabad</span>.
+    <section
+      ref={section}
+      aria-labelledby="location-heading"
+      className="grid min-h-svh content-center gap-[22px] px-5 pt-[clamp(100px,16svh,150px)] pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white short:gap-3 short:pt-[92px] tiny:gap-1.5 tiny:pt-[82px] tiny:pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:grid-cols-[minmax(0,1fr)_minmax(0,2.55fr)_minmax(0,1fr)] lg:items-center lg:gap-8 lg:px-[clamp(1rem,3.5vw,3.125rem)] lg:pt-32 lg:pb-12"
+    >
+      <div className="opacity-[var(--chapter-reveal,1)] max-lg:mb-3 max-lg:text-center short:mb-0.5" data-chapter-copy>
+        <p className="font-display text-[10px] tracking-widest uppercase lg:text-[11px]">
+          <span className="lg:hidden">{locationCopy.shortEyebrow}</span><span className="hidden lg:inline">{locationCopy.eyebrow}</span>
+        </p>
+        <h2 id="location-heading" className="mt-1 font-display text-[20px] leading-[1.05] font-bold tracking-tight uppercase lg:text-[clamp(1.3rem,2.8vw,2.5rem)] lg:leading-tight">
+          {locationCopy.city},<br /> <span className="text-[#eb5355] max-lg:text-[28px] max-lg:text-[#c42b2c]">{locationCopy.state}</span>.
         </h2>
       </div>
-      <figure className={styles.figure}>
+      <figure className="relative isolate h-[clamp(160px,27svh,240px)] w-full overflow-hidden rounded-[1.25rem] border border-[#ffffff20] bg-[#101112] motion-safe:transition-[border-color] motion-safe:duration-300 motion-safe:ease-[ease] motion-safe:hover:border-[#ffffff55] short:h-[24svh] short:min-h-[120px] tiny:h-[19svh] tiny:min-h-[100px] lg:aspect-[33/20] lg:h-auto lg:w-auto">
         {visible && <LocationMap route={route} name={place.name} />}
-        <a href={`https://www.openstreetmap.org/directions?from=17.483803%2C78.340014&to=${route ? route.destination.join("%2C") : encodeURIComponent(place.query)}`} target="_blank" rel="noopener" aria-label="Open directions in OpenStreetMap" className="absolute top-3 right-3 z-[500] grid size-10 place-items-center rounded-xl border border-white/20 bg-black/70 hover:bg-black">
+        <a href={`https://www.openstreetmap.org/directions?from=${projectSite.join("%2C")}&to=${destination}`} target="_blank" rel="noopener" aria-label="Open directions in OpenStreetMap" className="absolute top-3 right-3 z-500 grid size-10 place-items-center rounded-xl border border-white/20 bg-black/70 hover:bg-black">
           <Image src="/assets/location/expand.svg" alt="" width={40} height={40} className="rotate-180" />
         </a>
-        <figcaption className={styles.status} aria-live="polite">
-          {route ? `Map match · ${route.match}` : currentResult?.error ?? "Finding the driving route…"}
-          {currentResult?.error && <button className="ml-2 underline" onClick={() => setRetry(value => value + 1)}>Retry</button>}
+        <figcaption className="absolute inset-x-3 bottom-[1.6rem] z-500 w-fit max-w-[calc(100%-1.5rem)] rounded-lg bg-[#111e] px-[0.65rem] py-[0.35rem] text-[10px] leading-[1.4] text-white" aria-live="polite">
+          {route ? `Map match · ${route.match}` : error ?? "Finding the driving route…"}
+          {error && <button className="ml-2 underline" onClick={retry}>Retry</button>}
         </figcaption>
       </figure>
-      <div className={styles.places}>
-        <p className="mb-2 text-[10px] tracking-widest text-white/60 uppercase">Explore nearby</p>
-        <details ref={dropdown} className={styles.dropdown} onKeyDown={(event) => {
-          if (event.key === "Escape" && dropdown.current) {
-            dropdown.current.open = false;
-            dropdown.current.querySelector("summary")?.focus();
-          }
-        }} onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-        }}>
-          <summary aria-label={`Location category, ${group.name}`} className={styles.category}>
-            <span>{group.name}</span>
-            <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" fill="none">
-              <path d="m1 1 5 5 5-5" stroke="currentColor" strokeWidth="1.3" />
-            </svg>
-          </summary>
-          <div className={styles.categoryOptions} role="group" aria-label="Location categories">
-            {locationCategories.map(({ name }, index) => (
-              <button type="button" key={name} aria-pressed={category === index} onClick={() => {
-                clearTimeout(scrollTimer.current);
-                setCategory(index);
-                setSelected(0);
-                if (picker.current) centerRow(picker.current, 0, "instant");
-                if (dropdown.current) {
-                  dropdown.current.open = false;
-                  dropdown.current.querySelector("summary")?.focus();
-                }
-              }}>
-                <span className="text-[10px] text-[#f16f70]">{String(index + 1).padStart(2, "0")}</span>
-                <span>{name}</span>
-                {category === index && <span aria-hidden="true" className="ml-auto text-[#f16f70]">✓</span>}
-              </button>
-            ))}
-          </div>
-        </details>
-        <div className={styles.pickerFrame}>
-          <p id="places-scroll-hint" className="sr-only">Scroll / swipe <span aria-hidden="true">·</span> {selected + 1} of {group.places.length}</p>
-          <ol ref={picker} aria-label="Nearby places" aria-describedby="places-scroll-hint" className={styles.picker} onScroll={() => {
-            clearTimeout(scrollTimer.current);
-            scrollTimer.current = setTimeout(() => {
-              const list = picker.current;
-              const height = list?.firstElementChild?.getBoundingClientRect().height;
-              if (list && height) setSelected(Math.max(0, Math.min(group.places.length - 1, Math.round(list.scrollTop / height))));
-            }, 160);
-          }} onKeyDown={(event) => {
-            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-            event.preventDefault();
-            const step = event.key === "ArrowDown" ? 1 : -1;
-            const index = event.key === "Home" ? 0 : event.key === "End" ? group.places.length - 1 : Math.max(0, Math.min(group.places.length - 1, selected + step));
-            select(index);
-            picker.current?.querySelectorAll("button")[index]?.focus({ preventScroll: true });
-          }}>
-            {group.places.map(({ name }, index) => <li key={name}>
-              <button type="button" aria-pressed={index === selected} onClick={() => select(index)} className={styles.place}>
-                <span className="text-[10px] tracking-widest text-[#f16f70]">{String(index + 1).padStart(2, "0")}</span>
-                <span>{name}</span>
-              </button>
-            </li>)}
-          </ol>
-
-        </div>
+      <div className="min-w-0 text-center lg:self-center lg:text-right">
+        <p className="mb-2 text-[10px] tracking-widest text-white/60 uppercase">{locationCopy.explore}</p>
+        <CategoryDropdown names={categoryNames} selected={category} onSelect={(index) => { setCategory(index); setSelected(0); }} />
+        <PlacePicker key={category} places={group.places} selected={selected} onSelect={setSelected} />
         <p aria-live="polite" className="mt-2 font-display text-sm"><strong className="text-lg">{place.distance}</strong><span className="mx-3 text-white/30">/</span>{place.time}</p>
-        <p className="mt-1 text-[10px] leading-relaxed text-white/55">Approximate travel figures. Times vary with traffic.</p>
+        <p className="mt-1 text-[10px] leading-relaxed text-white/55 max-lg:text-[9px]">{locationCopy.note}</p>
       </div>
     </section>
   );

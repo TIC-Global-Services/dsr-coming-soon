@@ -1,16 +1,9 @@
 "use client";
 
-import styles from "./ProjectOverview.module.css";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useChapterVisible } from "./useChapterVisible";
-
-const facts = [
-  { label: "Land parcel", value: "11 acres", detail: "An expansive 11-acre development thoughtfully planned to bring together open spaces, nature and elevated living." },
-  { label: "Towers", value: "5 towers", detail: "Space, Earth, Fire, Water and Air are the five towers at DSR Infinity." },
-  { label: "Home configurations", value: "3 & 4 BHK", detail: "Explore three- and four-bedroom home configurations across the development." },
-  { label: "Home sizes", value: "1,550–3,060 sq ft", detail: "Spacious homes with well-planned layouts, crafted to complement modern lifestyles." },
-];
+import { overviewFacts as facts, overviewNote } from "@/data/Content/ProjectOverview";
 
 export default function ProjectOverview() {
   const [active, setActive] = useState(0);
@@ -36,7 +29,7 @@ export default function ProjectOverview() {
     <section ref={section} className="relative grid min-h-svh place-items-center px-4 pt-24 pb-24 text-white sm:px-8" aria-labelledby="overview-heading">
       <h2 id="overview-heading" className="sr-only">Project at a glance</h2>
       <div
-        className={`${styles.facts} relative grid w-full max-w-[1114px] grid-cols-2 gap-x-3 gap-y-5 lg:h-[400px] lg:gap-10`}
+        className="relative grid w-full max-w-[280px] grid-cols-1 opacity-[var(--chapter-reveal,1)] lg:h-[400px] lg:max-w-[1114px] lg:grid-cols-2 lg:gap-10"
         data-chapter-copy
         onPointerLeave={() => { clearHover(); setHovering(false); }}
         onFocus={() => setFocused(true)}
@@ -71,21 +64,21 @@ export default function ProjectOverview() {
               hoverTimer.current = setTimeout(() => setActive(index), 140);
             }}
             onPointerLeave={clearHover}
-            className={`${styles.fact} group flex min-h-24 cursor-pointer flex-col justify-center gap-2 border-b border-white/30 px-1 py-2 text-left motion-safe:transition-colors sm:px-2 lg:min-h-0 lg:border-0 lg:pb-3 ${index % 2 === 0 ? "lg:items-end lg:text-right" : "lg:items-start"} ${index < 2 ? "lg:justify-end" : "lg:justify-start"}`}
+            className={`group flex max-lg:relative cursor-pointer flex-col items-center justify-center gap-2.5 px-0 py-[18px] text-center outline-offset-6 motion-safe:transition-colors max-lg:aria-pressed:pb-5! max-lg:[@media(max-height:650px)]:py-3 lg:gap-2 lg:px-2 lg:pt-2 lg:pb-3 ${index % 2 === 0 ? "lg:items-end lg:text-right" : "lg:items-start lg:text-left"} ${index < 2 ? "lg:justify-end" : "lg:justify-start"} ${index > 0 ? `max-lg:before:absolute max-lg:before:top-0 max-lg:before:h-px max-lg:before:bg-[linear-gradient(90deg,transparent,#ffffff40,transparent)] ${index - 1 === active ? "max-lg:before:left-0 max-lg:before:w-full" : "max-lg:before:left-[calc(50%-50px)] max-lg:before:w-[100px]"}` : ""}`}
           >
-            <span className={`${styles.label} text-[11px] font-semibold tracking-widest text-white/85 uppercase`}>{label}</span>
-            <span className={`${styles.value} font-display text-[clamp(1.15rem,3vw,2.5rem)] leading-none text-white/65 uppercase group-aria-[pressed=true]:text-white`}>{value}</span>
-            <span aria-hidden={index !== active} className={`${styles.detail} max-w-sm text-xs leading-snug sm:text-sm`}>{detail}</span>
+            <span className="text-[10px] font-semibold tracking-widest text-white/85 uppercase transition-opacity duration-400 ease-[ease] group-aria-[pressed=false]:max-lg:hidden group-aria-[pressed=false]:lg:opacity-0 motion-reduce:transition-none lg:text-[11px]">{label}</span>
+            <span className="font-display text-[28px] leading-none text-white uppercase transition-colors duration-[480ms] ease-[ease] motion-reduce:transition-none max-lg:[@media(max-height:650px)]:text-[24px] lg:text-[clamp(1.15rem,3vw,2.5rem)] lg:text-white/65 lg:group-aria-pressed:text-white">{value}</span>
+            <span aria-hidden={index !== active} className="max-w-[280px] text-[12px] leading-4 opacity-0 transition-opacity duration-[260ms] ease-[ease-out] group-aria-pressed:opacity-100 group-aria-pressed:duration-[480ms] group-aria-[pressed=false]:max-lg:hidden motion-reduce:transition-none lg:min-h-[3lh] lg:max-w-sm lg:text-[14px] lg:leading-snug">{detail}</span>
           </button>
         ))}
       </div>
       <div className="absolute inset-x-4 bottom-[5svh] text-center">
-        <p className="font-display text-xs font-semibold tracking-widest text-[#f16f70] uppercase">Sizes as per current plans and subject to approvals</p>
+        <p className="font-display text-xs font-semibold tracking-widest text-[#f16f70] uppercase">{overviewNote}</p>
         <div className="mt-3 flex justify-center gap-5 text-xs tracking-widest uppercase">
           <button type="button" className="cursor-pointer uppercase hover:underline" onClick={() => setPaused((value) => !value)}>
             {paused ? "Resume rotation" : "Pause rotation"}
           </button>
-          <a href="#go-location" className="hover:underline">Next: Location <span aria-hidden="true">↓</span></a>
+          <a href="#go-location" className="hover:underline compact:hidden">Next: Location <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>

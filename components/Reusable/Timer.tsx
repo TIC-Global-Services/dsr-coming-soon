@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import styles from "./Timer.module.css";
 
 type TimerProps = {
   /** Launch timestamp in ISO 8601 format with a timezone offset. */
@@ -45,17 +44,20 @@ export default function Timer({ targetDate }: TimerProps) {
     <div
       role="timer"
       aria-label="Time until launch"
-      className={`${styles.timer} w-full font-display tabular-nums`}
+      className="@container w-full font-display tabular-nums"
     >
       <div
         className="grid grid-cols-4"
         style={{ fontSize: `min(3.65rem, calc(37cqi / ${digits}))` }}
       >
         {values.map(({ label, value }) => (
-          <div key={label} className={styles.unit}>
+          <div
+            key={label}
+            className="relative grid min-w-0 grid-rows-[auto_auto] justify-items-center gap-[0.45rem] not-last:after:absolute not-last:after:top-[0.15em] not-last:after:right-0 not-last:after:h-[0.73em] not-last:after:w-px not-last:after:bg-[linear-gradient(transparent,rgb(255_255_255/42%),transparent)]"
+          >
             <span
               key={secondsLeft === null ? "pending" : value}
-              className={`${styles.number} ${label === "Secs" ? "text-[#f14b4f]" : ""}`}
+              className={`block leading-none tracking-[-0.035em] motion-safe:animate-settle ${label === "Secs" ? "text-[#f14b4f]" : ""}`}
             >
               {secondsLeft === null ? "––" : String(value).padStart(2, "0")}
             </span>

@@ -1,4 +1,4 @@
-const attributionKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_sourceType", "ad_id", "facebookAdId", "ad_name", "ad_set_id", "ad_set_name", "ad_campaign_id", "ad_campaign_name", "ad_form_id", "ad_form_name", "ad_medium", "ad_keyword", "ad_placement", "ad_device", "ad_click_id"];
+import { attributionKeys, attributionMaxLength, isValidName, isValidPhone } from "@/lib/leads";
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
   if (!data || typeof data !== "object") return Response.json({ error: "Invalid request" }, { status: 400 });
   const { firstName, phoneNumber, countryCode, consent } = data;
-  if (typeof firstName !== "string" || firstName.trim().length < 2 || firstName.length > 100 || typeof phoneNumber !== "string" || !/^\d{7,15}$/.test(phoneNumber) || typeof countryCode !== "string" || !/^\+[1-9]\d{0,3}$/.test(countryCode) || phoneNumber.length + countryCode.length - 1 > 15 || consent !== true) {
+  if (typeof firstName !== "string" || !isValidName(firstName) || typeof phoneNumber !== "string" || typeof countryCode !== "string" || !isValidPhone(countryCode, phoneNumber) || consent !== true) {
     return Response.json({ error: "Please check your contact details and consent." }, { status: 400 });
   }
   const secret = process.env.PROPFLO_SECRET_KEY?.trim();
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   if (data.attribution && typeof data.attribution === "object") {
     for (const key of attributionKeys) {
       const value = data.attribution[key];
-      if (typeof value === "string" && value.trim()) attribution[key] = value.slice(0, 300);
+      if (typeof value === "string" && value.trim()) attribution[key] = value.slice(0, attributionMaxLength);
     }
   }
   const body = {
