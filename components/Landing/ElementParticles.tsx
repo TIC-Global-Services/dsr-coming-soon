@@ -247,6 +247,17 @@ export default function ElementParticles() {
       current = reduced.matches ? target : current + (target - current) * (1 - Math.exp(-6 * seconds));
       const moving = Math.abs(target - current) > 0.00015;
       if (!moving) current = target;
+      const hasParticles = paint();
+      if (!reduced.matches && (moving || hasParticles)) {
+        last = now;
+        clock += seconds;
+        if (shootingStarsStarted) spaceClock += seconds;
+        wake();
+      } else last = 0;
+    }
+
+    /** Draws the current frame and reports whether any particles are showing. */
+    function paint() {
       const { from, to, mix } = sampleScroll(infinityBackgroundTrack, current);
       const spaceOpacity = (from.scene === "space" ? 1 - mix : 0) + (to.scene === "space" ? mix : 0);
       if (spaceOpacity < 0.15) {
@@ -261,13 +272,7 @@ export default function ElementParticles() {
         drawLayer(to.scene, mix);
       }
 
-      const hasParticles = (from.scene !== "hero" && mix < 0.995) || (to.scene !== "hero" && mix > 0.005);
-      if (!reduced.matches && (moving || hasParticles)) {
-        last = now;
-        clock += seconds;
-        if (shootingStarsStarted) spaceClock += seconds;
-        wake();
-      } else last = 0;
+      return (from.scene !== "hero" && mix < 0.995) || (to.scene !== "hero" && mix > 0.005);
     }
 
     function scroll() {
@@ -282,6 +287,8 @@ export default function ElementParticles() {
       canvas!.width = Math.round(width * scale);
       canvas!.height = Math.round(height * scale);
       context!.setTransform(canvas!.width / width, 0, 0, canvas!.height / height, 0, 0);
+      // Resizing empties the canvas, so redraw before the browser paints.
+      paint();
       scroll();
     }
 
@@ -309,5 +316,5 @@ export default function ElementParticles() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} data-element-particles aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 block h-full w-full" />;
+  return <canvas ref={canvasRef} data-element-particles aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-0 block h-lvh w-full" />;
 }

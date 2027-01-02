@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Box3,
   CatmullRomCurve3,
   Color,
+  CustomBlending,
   DirectionalLight,
   FogExp2,
   HemisphereLight,
@@ -13,14 +13,19 @@ import {
   Mesh,
   PCFShadowMap,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
+  ShaderMaterial,
+  SrcAlphaFactor,
   Vector3,
   WebGLRenderer,
+  ZeroFactor,
 } from "three";
 import type { Object3D } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { readScrollProgress, sampleScroll } from "@/components/Reusable/scrollProgress";
 import { infinityBackgroundTrack, infinityCameraTrack } from "@/data/Content/InfinityJourney";
+import LoopStills from "./LoopStills";
 
 const heroMotionDuration = 4.8;
 const heroMotionEnd = 0.055;
@@ -34,6 +39,33 @@ const atmosphere = {
   space: { color: 0x33305c, density: 0.015, fill: 0xb8acf0, haze: 59, corner: 0.4 },
 };
 
+/** Fades the finished frame inside WebGL. A CSS mask here is redrawn on the CPU for every scroll frame. */
+function createVeil() {
+  const material = new ShaderMaterial({
+    uniforms: { haze: { value: 0.68 }, corner: { value: 1 }, opacity: { value: 1 } },
+    vertexShader: "varying vec2 p; void main() { p = vec2(uv.x, 1.0 - uv.y); gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: `
+      uniform float haze, corner, opacity;
+      varying vec2 p;
+      void main() {
+        float upper = mix(1.0, 0.32, clamp((p.y - haze) / (0.82 - haze), 0.0, 1.0));
+        float lower = mix(upper, 0.07, clamp((p.y - 0.82) / 0.18, 0.0, 1.0));
+        float edge = mix(corner, 1.0, clamp(length(p / vec2(0.58, 0.52)), 0.0, 1.0));
+        gl_FragColor = vec4(0.0, 0.0, 0.0, lower * edge * opacity);
+      }`,
+    blending: CustomBlending,
+    blendSrc: ZeroFactor,
+    blendDst: SrcAlphaFactor,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const veil = new Mesh(new PlaneGeometry(2, 2), material);
+  veil.frustumCulled = false;
+  veil.renderOrder = 1;
+  return veil;
+}
+
 function disposeModel(model: Object3D) {
   model.traverse((child) => {
     if (!(child instanceof Mesh)) return;
@@ -44,17 +76,20 @@ function disposeModel(model: Object3D) {
 }
 
 export default function InfinityModel() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const container = containerRef.current;
+    const frameBox = frameRef.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    if (!frameBox || !canvas) return;
 
     let renderer: WebGLRenderer;
     try {
-      const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+      const context = canvas.getContext("webgl2", {
+        alpha: true, antialias: true, failIfMajorPerformanceCaveat: true,
+      });
       if (!context) return;
       renderer = new WebGLRenderer({ canvas, context });
     } catch {
@@ -87,6 +122,9 @@ export default function InfinityModel() {
     rim.position.set(8, 3, 9);
     scene.add(rim);
 
+    const veil = createVeil();
+    scene.add(veil);
+
     const camera = new PerspectiveCamera(34, 1, 0.12, 90);
     const targetPoint = new Vector3();
     const positionPath = new CatmullRomCurve3(infinityCameraTrack.map(({ pose }) => new Vector3(...pose.position)));
@@ -102,16 +140,30 @@ export default function InfinityModel() {
     let desired = current;
     let viewWidth = 1;
     let viewHeight = 1;
+    let frameHeight = 1;
+    let pixelRatio = 1;
     let stopped = false;
     let contextLost = false;
+    let losses = 0;
+    let failed = false;
 
     function wake() {
-      if (model && !frame && !contextLost && !document.hidden) {
-        frame = requestAnimationFrame(render);
+      if (model && !frame && !contextLost && !failed && !document.hidden) {
+        frame = requestAnimationFrame(tick);
       }
     }
 
-    function render(now: number) {
+    // Stay on the stills: better than a model that keeps disappearing.
+    function giveUp() {
+      failed = true;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      setLive(false);
+    }
+
+    renderer.debug.onShaderError = giveUp;
+
+    function tick(now: number) {
       frame = 0;
       const elapsed = previousTime ? now - previousTime : 16;
       const reduced = reducedMotion.matches;
@@ -121,10 +173,19 @@ export default function InfinityModel() {
         return;
       }
 
+      const animating = draw(elapsed);
+      previousTime = animating ? now : 0;
+      if (animating) wake();
+    }
+
+    /** Draws one frame and reports whether another should follow. */
+    function draw(elapsed: number) {
+      const reduced = reducedMotion.matches;
+      const needsMotion = !reduced && Math.abs(desired - current) > 0.0002;
       current = needsMotion ? MathUtils.damp(current, desired, 7, Math.min(elapsed, 64) / 1000) : desired;
       const heroBlend = 1 - MathUtils.smoothstep(current, 0.012, heroMotionEnd);
       const heroWeight = reduced ? 0 : heroBlend;
-      const wideHero = MathUtils.smoothstep(viewWidth / viewHeight, 0.95, 1.28) * heroBlend;
+      const wideHero = MathUtils.smoothstep(viewWidth / frameHeight, 0.95, 1.28) * heroBlend;
       if (heroWeight === 0) heroTime = 0;
       else heroTime = Math.min(heroMotionDuration, heroTime + elapsed / 1000);
 
@@ -132,13 +193,11 @@ export default function InfinityModel() {
       const heroPhase = heroTime / heroMotionDuration;
       const settle = 1 - MathUtils.smoothstep(heroPhase, 0.53, 1);
       const sweep = Math.sin(heroPhase * Math.PI * 2) * settle * heroWeight;
-      const approach = (1 - MathUtils.smoothstep(heroPhase, 0, 0.39)) * heroWeight;
-      const heroReveal = 1 - approach * 0.63;
       const heroMoving = heroWeight > 0 && heroTime < heroMotionDuration;
 
       const { from, to, mix, index, fraction } = sampleScroll(infinityCameraTrack, current);
       const opacity = reduced ? Number(current < 0.813) : 1 - MathUtils.smoothstep(current, 0.784, 0.833);
-      canvas!.style.opacity = String(opacity * heroReveal);
+      canvas!.style.visibility = opacity > 0 ? "" : "hidden";
       const transition = reduced ? Number(mix >= 0.5) : mix;
       const colors = sampleScroll(infinityBackgroundTrack, current);
       const colorMix = reduced ? Number(colors.mix >= 0.5) : colors.mix;
@@ -165,15 +224,13 @@ export default function InfinityModel() {
       camera.rotateZ(MathUtils.lerp(from.pose.roll, to.pose.roll, transition) - sweep * 0.045);
       rim.intensity = 0.82 + Math.sin(heroPhase * Math.PI) * settle * heroWeight * 0.85;
       const lift = MathUtils.lerp(from.pose.lift, to.pose.lift, transition) + wideHero * 0.048;
-      camera.setViewOffset(viewWidth, viewHeight, 0, viewHeight * lift, viewWidth, viewHeight);
-      canvas!.style.setProperty("--haze-start", `${MathUtils.lerp(near.haze, far.haze, colorMix)}%`);
-      canvas!.style.setProperty("--corner-opacity", String(MathUtils.lerp(near.corner, far.corner, colorMix)));
+      // Compose for the small viewport; the canvas carries on below it, behind the address bar.
+      camera.setViewOffset(viewWidth, frameHeight, 0, frameHeight * lift, viewWidth, viewHeight);
+      veil.material.uniforms.haze.value = MathUtils.lerp(near.haze, far.haze, colorMix) / 100;
+      veil.material.uniforms.corner.value = MathUtils.lerp(near.corner, far.corner, colorMix);
+      veil.material.uniforms.opacity.value = opacity;
       if (opacity > 0) renderer.render(scene, camera);
-      container!.dataset.modelReady = "true";
-
-      const animating = needsMotion || heroMoving;
-      previousTime = animating ? now : 0;
-      if (animating) wake();
+      return needsMotion || heroMoving;
     }
 
     function scroll() {
@@ -182,13 +239,22 @@ export default function InfinityModel() {
     }
 
     function resize() {
-      viewWidth = Math.max(1, canvas!.clientWidth);
-      viewHeight = Math.max(1, canvas!.clientHeight);
-      const aspect = viewWidth / viewHeight;
+      const width = Math.max(1, canvas!.clientWidth);
+      const height = Math.max(1, canvas!.clientHeight);
+      const stage = Math.max(1, frameBox!.clientHeight);
+      const ratio = Math.min(window.devicePixelRatio, 1.5, 1800 / Math.max(width, height));
+      if (width === viewWidth && height === viewHeight && stage === frameHeight && ratio === pixelRatio) return;
+      viewWidth = width;
+      viewHeight = height;
+      frameHeight = stage;
+      pixelRatio = ratio;
+      const aspect = viewWidth / frameHeight;
       const halfFov = Math.tan(MathUtils.degToRad(17));
       camera.fov = MathUtils.radToDeg(2 * Math.atan(halfFov / Math.min(1, aspect / 1.25)));
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5, 1800 / Math.max(viewWidth, viewHeight)));
+      renderer.setPixelRatio(pixelRatio);
       renderer.setSize(viewWidth, viewHeight, false);
+      // Resizing empties the canvas. Redraw before the browser paints, or a blank frame flashes.
+      if (model && !contextLost && !failed) draw(0);
       scroll();
     }
 
@@ -203,15 +269,27 @@ export default function InfinityModel() {
     function loseContext(event: Event) {
       event.preventDefault();
       contextLost = true;
-      container!.removeAttribute("data-model-ready");
       cancelAnimationFrame(frame);
       frame = 0;
+      previousTime = 0;
+      setLive(false);
+      // A phone that drops the model twice is out of graphics memory. Don't keep retrying.
+      losses++;
+      if (losses > 1) giveUp();
     }
 
     function restoreContext() {
       contextLost = false;
-      renderer.shadowMap.needsUpdate = true;
+      if (failed || !model) return;
       resize();
+      show();
+    }
+
+    function show() {
+      renderer.shadowMap.needsUpdate = true;
+      draw(0);
+      if (!failed) setLive(true);
+      wake();
     }
 
     new GLTFLoader().load(
@@ -233,16 +311,17 @@ export default function InfinityModel() {
         });
         model = loaded;
         scene.add(model);
-        renderer.shadowMap.needsUpdate = true;
-        current = readScrollProgress();
+        current = desired = readScrollProgress();
         resize();
+        if (!contextLost) show();
       },
       undefined,
-      () => container.removeAttribute("data-model-ready"),
+      giveUp,
     );
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
+    observer.observe(frameBox);
     window.addEventListener("scroll", scroll, { passive: true });
     document.addEventListener("visibilitychange", visibility);
     reducedMotion.addEventListener("change", scroll);
@@ -258,31 +337,21 @@ export default function InfinityModel() {
       reducedMotion.removeEventListener("change", scroll);
       canvas.removeEventListener("webglcontextlost", loseContext);
       canvas.removeEventListener("webglcontextrestored", restoreContext);
-      container.removeAttribute("data-model-ready");
       if (model) disposeModel(model);
+      disposeModel(veil);
       key.shadow.dispose();
       renderer.dispose();
     };
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      aria-hidden="true"
-      className="group pointer-events-none absolute inset-x-0 top-0 z-0 h-svh"
-    >
-      <Image
-        src="/assets/logo/dsr_infinity_logo.png"
-        alt=""
-        width={285}
-        height={211}
-        loading="eager"
-        className="absolute top-[35%] left-1/2 h-auto w-1/2 max-w-80 -translate-1/2 group-data-[model-ready=true]:invisible"
-      />
-      <canvas
-        ref={canvasRef}
-        className="invisible fixed inset-0 h-full w-full [mask-composite:intersect] [mask-image:linear-gradient(#000_var(--haze-start,68%),rgb(0_0_0/32%)_82%,rgb(0_0_0/7%)_100%),radial-gradient(ellipse_58%_52%_at_0_0,rgb(0_0_0/var(--corner-opacity,1)),#000_100%)] group-data-[model-ready=true]:visible"
-      />
+    // 100lvh keeps the canvas the same size while a phone's address bar slides in and out.
+    <div aria-hidden="true" data-loop={live ? "live" : "still"} className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh">
+      <div ref={frameRef} className="invisible absolute top-0 left-0 h-svh w-px" />
+      <LoopStills live={live} />
+      <div className={`absolute inset-0 ${live ? "" : "invisible"}`}>
+        <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
     </div>
   );
 }

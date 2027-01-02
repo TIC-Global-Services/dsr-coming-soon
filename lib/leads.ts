@@ -24,6 +24,13 @@ export type Lead = {
   attribution: Record<string, string>;
 };
 
+const submittedKey = "lead-submitted";
+
+/** True once either form has been sent in this browser session. */
+export function hasSubmittedLead() {
+  try { return sessionStorage.getItem(submittedKey) === "1"; } catch { return false; }
+}
+
 export async function submitLead(lead: Lead) {
   const response = await fetch("/api/leads", {
     method: "POST",
@@ -31,4 +38,5 @@ export async function submitLead(lead: Lead) {
     body: JSON.stringify(lead),
   });
   if (!response.ok) throw new Error("Lead submission failed");
+  try { sessionStorage.setItem(submittedKey, "1"); } catch { /* Storage can be blocked. */ }
 }

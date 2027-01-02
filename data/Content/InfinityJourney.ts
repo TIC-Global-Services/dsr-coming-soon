@@ -32,6 +32,32 @@ export const infinityCameraTrack: readonly [CameraCue, ...CameraCue[]] = [
   { at: 0.753, pose: { position: [-10, 7.1, -5.7], lookAt: [-3.7, 0.85, -1.5], lift: 0.09, roll: -0.08 } },
 ];
 
+/**
+ * Scroll distance (in svh) at which the journey reaches each progress value.
+ * The facts and Location get extra distance, so they move more slowly than the loop.
+ */
+export const journeyTrack = [
+  { distance: 0, progress: 0 },
+  { distance: 513, progress: 0.828 },
+  { distance: 663, progress: 0.868 },
+  { distance: 743, progress: 0.947 },
+  { distance: 823, progress: 0.958 },
+  { distance: 903, progress: 1 },
+] as const;
+
+/** One resting point per project fact. */
+export const overviewStops = [0.828, 0.8413, 0.8547, 0.868] as const;
+
+/** Stills of the loop, shown while the 3D model loads and wherever it can't run. */
+export const loopStills = [
+  { id: "hero", at: 0 },
+  { id: "space", at: 0.195 },
+  { id: "earth", at: 0.35 },
+  { id: "fire", at: 0.487 },
+  { id: "water", at: 0.606 },
+  { id: "air", at: 0.724 },
+] as const;
+
 export const infinityBackgroundTrack = [
   { at: 0, scene: "hero" },
   { at: 0.048, scene: "hero" },

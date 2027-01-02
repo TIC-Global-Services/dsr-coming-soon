@@ -14,7 +14,14 @@ const indent = "ml-[41px] max-[601px]:ml-[30px]";
 const next = `min-h-10 min-w-[90px] rounded-[200px] bg-white px-6 py-2 text-[16px] font-semibold text-black transition-[background-color,box-shadow] duration-250 ease-[ease] hover:bg-[#f7d5d5] hover:shadow-[0_0_28px_#c42b2c35] disabled:opacity-60 ${focusRing}`;
 const textInput = "min-w-0 rounded-none border-0 border-b border-[#ffffff4d] bg-transparent pt-2 pb-3 font-sans text-[20px] outline-none transition-[border-color] duration-250 ease-[ease] placeholder:text-[#ffffff45] focus:border-white";
 
-export default function EarlyAccessForm({ open, onClose }: { open: boolean; onClose: () => void }) {
+type Props = {
+  open: boolean;
+  /** Opened by the idle timer rather than by the visitor. */
+  prompted?: boolean;
+  onClose: () => void;
+};
+
+export default function EarlyAccessForm({ open, prompted = false, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(0);
@@ -39,7 +46,10 @@ export default function EarlyAccessForm({ open, onClose }: { open: boolean; onCl
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; node.close(); };
   }, [open]);
-  useEffect(() => { if (open && !done) input.current?.focus(); }, [step, open, done]);
+  useEffect(() => {
+    // An unasked-for form must not also bring up a phone's keyboard.
+    if (open && !done && !(prompted && step === 0)) input.current?.focus();
+  }, [step, open, done, prompted]);
 
   const field = steps[step];
   async function advance(event: React.FormEvent<HTMLFormElement>) {

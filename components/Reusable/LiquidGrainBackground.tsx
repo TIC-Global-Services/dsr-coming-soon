@@ -78,6 +78,17 @@ function segment(p: number) {
   return { a: i % COUNT, b: (i + 1) % COUNT, m: f * f * (3 - 2 * f) };
 }
 
+/** CSS version of a scene, for phones without WebGL and for the moments before it starts. */
+function gradient(a: number, b: number, mix: number) {
+  const shade = (scene: number, stop: number, shift: number) =>
+    ((parseInt(RAMPS[scene][stop], 16) >> shift) & 255) * (scene === 0 ? 0.6 : 1);
+  const stops = RAMPS[a].map((_, stop) => {
+    const rgb = [16, 8, 0].map((shift) => Math.round(shade(a, stop, shift) * (1 - mix) + shade(b, stop, shift) * mix));
+    return `rgb(${rgb.join(",")})`;
+  });
+  return `linear-gradient(${stops.join(",")})`;
+}
+
 function rampData() {
   const out = new Uint8Array(256 * 8 * 4);
   RAMPS.forEach((stops, row) => {
@@ -249,6 +260,7 @@ export default function LiquidGrainBackground({
     let raf = 0, last = 0, lastDraw = 0, time = 0;
     let frames = 0, slow = 0;
     let dirty = true;
+    let restores = 0;
 
     const readScroll = () => {
       target = readScrollProgress();
@@ -266,17 +278,11 @@ export default function LiquidGrainBackground({
       return { a, b, m: a === b ? 0 : mix };
     };
 
+    // A lost canvas paints solid white with an error icon, so hide it and show the gradient behind.
     const fallback = () => {
-      const s = colorsAt(target);
-      const stops = RAMPS[s.a].map((hex, i) => {
-        const a = parseInt(hex, 16), b = parseInt(RAMPS[s.b][i], 16);
-        const rgb = [16, 8, 0].map((sh) => {
-          const x = (a >> sh) & 255, y = (b >> sh) & 255;
-          return Math.round(x + (y - x) * s.m);
-        });
-        return `rgb(${rgb.join(",")})`;
-      });
-      canvas.style.background = `linear-gradient(${stops.join(",")})`;
+      const { a, b, m } = colorsAt(target);
+      canvas.style.visibility = "hidden";
+      canvas.parentElement!.style.background = gradient(a, b, m);
     };
 
     const wake = () => {
@@ -286,8 +292,11 @@ export default function LiquidGrainBackground({
     const resize = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       const s = Math.min(quality, 720 / Math.max(w, h));
-      renderer?.resize(Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)));
-      dirty = true;
+      const width = Math.max(1, Math.round(w * s)), height = Math.max(1, Math.round(h * s));
+      if (!dirty && canvas.width === width && canvas.height === height) return;
+      renderer?.resize(width, height);
+      // Resizing blanks the canvas to black, so redraw before the browser paints.
+      renderer?.draw(colorsAt(current), time, warp);
       wake();
     };
 
@@ -351,9 +360,12 @@ export default function LiquidGrainBackground({
       fallback();
     };
     const onRestored = () => {
+      // A second loss means the phone is out of graphics memory; keep the gradient.
+      if (++restores > 1) return;
+      dirty = true;
       renderer = createRenderer(canvas);
       if (renderer) {
-        canvas.style.removeProperty("background");
+        canvas.style.removeProperty("visibility");
         resize();
       }
     };
@@ -391,7 +403,7 @@ export default function LiquidGrainBackground({
   return (
     <div
       aria-hidden="true"
-      style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100vh", zIndex: -1, pointerEvents: "none" }}
+      style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100lvh", zIndex: -1, pointerEvents: "none", background: gradient(0, 0, 0) }}
     >
       <canvas ref={canvasRef} style={{ ...layer, display: "block" }} />
       <div ref={grainRef} style={{ ...layer, opacity: grain }} />
